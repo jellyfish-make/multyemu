@@ -1,0 +1,8 @@
+[package]
+name = "emu-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Common traits and types shared by all multyemu console modules"
+
+[dependencies]

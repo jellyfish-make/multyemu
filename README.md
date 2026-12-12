@@ -10,6 +10,14 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 - `crates/emu-nes` — primo modulo console: Nintendo Entertainment System (mapper NROM)
 - `crates/emu-frontend` — app nativa (winit + pixels) per Windows, macOS e Linux
 
+## Aggiungere una nuova console
+
+Ogni console è una crate separata che implementa il trait `emu_core::Emulator`
+(`load_rom`, `reset`, `run_frame`, `frame`, `set_input`, `audio_samples`).
+Il front-end la collega senza conoscere i dettagli interni: per aggiungere un
+sistema basta creare `crates/emu-<sistema>`, implementare il trait e
+registralo nel front-end.
+
 ## Compilare
 
 ```bash

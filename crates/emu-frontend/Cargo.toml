@@ -1,0 +1,18 @@
+[package]
+name = "emu-frontend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native desktop front-end for multyemu"
+
+[[bin]]
+name = "multyemu"
+path = "src/main.rs"
+
+[dependencies]
+emu-core = { path = "../emu-core" }
+emu-nes = { path = "../emu-nes" }
+env_logger = "0.11"
+log = "0.4"
+pixels = "0.15"
+winit = "0.30"

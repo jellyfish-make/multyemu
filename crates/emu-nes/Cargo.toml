@@ -1,0 +1,9 @@
+[package]
+name = "emu-nes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Nintendo Entertainment System module for multyemu (NROM)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }
