@@ -1,7 +1,8 @@
 //! Sega Dreamcast module (placeholder).
 //!
-//! Today: IP.BIN disc header parsing and the SH-4 register model with the
-//! boot entry point ($8C008000). Nothing executes yet — see
+//! Today: IP.BIN disc header parsing and the SH-4 foundation — register
+//! model with the boot entry point ($8C008000) plus the first instructions
+//! (MOV/ADD/MOV.L). Branches, delay slots and the rest come later — see
 //! `docs/ROADMAP.md` for the intended layer order (SH-4 core, GD-ROM and
 //! disc containers, PowerVR2, AICA).
 
