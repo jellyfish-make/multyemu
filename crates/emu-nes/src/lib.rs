@@ -9,7 +9,7 @@ pub mod cpu;
 pub mod input;
 pub mod ppu;
 
-use cart::{Cartridge, CartError};
+use cart::Cartridge;
 use cpu::{Bus, Cpu};
 use emu_core::{Emulator, Frame, InputState};
 use input::Controller;
@@ -112,14 +112,12 @@ impl Default for Nes {
 }
 
 impl Emulator for Nes {
-    type Error = CartError;
-
     fn name(&self) -> &'static str {
         "NES"
     }
 
-    fn load_rom(&mut self, rom: &[u8]) -> Result<(), CartError> {
-        let cart = Cartridge::from_ines(rom)?;
+    fn load_rom(&mut self, rom: &[u8]) -> Result<(), String> {
+        let cart = Cartridge::from_ines(rom).map_err(|e| e.to_string())?;
         self.cart = Some(cart);
         self.reset();
         Ok(())

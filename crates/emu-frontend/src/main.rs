@@ -1,13 +1,16 @@
 //! multyemu desktop front-end.
 //!
-//! Opens a window, loads the ROM given on the command line and emulates one
-//! frame per redraw.
+//! Opens a window, picks the console module from the ROM file extension,
+//! loads the ROM and emulates one frame per redraw.
 
 use std::env;
 use std::sync::Arc;
 
 use emu_core::{Emulator, InputState};
+use emu_gba::Gba;
+use emu_md::MegaDrive;
 use emu_nes::Nes;
+use emu_snes::Snes;
 use pixels::{Pixels, SurfaceTexture};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
@@ -16,40 +19,42 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowId};
 
-const BASE_WIDTH: u32 = 256;
-const BASE_HEIGHT: u32 = 240;
 const SCALE: f64 = 3.0;
 
+fn build_emulator(path: &str) -> Result<Box<dyn Emulator>, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("cannot read '{path}': {e}"))?;
+    let ext = std::path::Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    match ext.as_str() {
+        "nes" => load_box(Nes::new(), &bytes),
+        "gba" => load_box(Gba::new(), &bytes),
+        "sfc" | "smc" => load_box(Snes::new(), &bytes),
+        "md" | "gen" | "smd" => load_box(MegaDrive::new(), &bytes),
+        other => Err(format!(
+            "unknown ROM type '.{other}' (supported: .nes, .gba, .sfc/.smc, .md/.gen/.smd)"
+        )),
+    }
+}
+
+fn load_box<E: Emulator + 'static>(
+    mut emu: E,
+    bytes: &[u8],
+) -> Result<Box<dyn Emulator>, String> {
+    emu.load_rom(bytes)?;
+    Ok(Box::new(emu))
+}
+
 struct App {
-    nes: Nes,
+    emu: Box<dyn Emulator>,
     window: Option<Arc<Window>>,
     pixels: Option<Pixels<'static>>,
     pad: InputState,
 }
 
 impl App {
-    fn new(rom_path: &str) -> Self {
-        let mut nes = Nes::new();
-        match std::fs::read(rom_path) {
-            Ok(bytes) => {
-                if let Err(e) = nes.load_rom(&bytes) {
-                    eprintln!("error: cannot load '{rom_path}': {e}");
-                    std::process::exit(1);
-                }
-            }
-            Err(e) => {
-                eprintln!("error: cannot read '{rom_path}': {e}");
-                std::process::exit(1);
-            }
-        }
-        Self {
-            nes,
-            window: None,
-            pixels: None,
-            pad: InputState::default(),
-        }
-    }
-
     fn rebuild_pad(&mut self, key: PhysicalKey, down: bool) {
         match key {
             PhysicalKey::Code(KeyCode::KeyZ) => self.pad.a = down,
@@ -69,18 +74,16 @@ impl App {
 
 impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        let (w, h) = (self.emu.frame().width, self.emu.frame().height);
         let attrs = Window::default_attributes()
-            .with_title(format!("multyemu - {}", self.nes.name()))
-            .with_inner_size(LogicalSize::new(
-                BASE_WIDTH as f64 * SCALE,
-                BASE_HEIGHT as f64 * SCALE,
-            ))
+            .with_title(format!("multyemu - {}", self.emu.name()))
+            .with_inner_size(LogicalSize::new(w as f64 * SCALE, h as f64 * SCALE))
             .with_resizable(true);
         let window = Arc::new(event_loop.create_window(attrs).expect("create window"));
         let size = window.inner_size();
         let pixels = Pixels::new(
-            BASE_WIDTH,
-            BASE_HEIGHT,
+            w,
+            h,
             SurfaceTexture::new(size.width, size.height, window.clone()),
         )
         .expect("create pixel surface");
@@ -104,13 +107,13 @@ impl ApplicationHandler for App {
                             event_loop.exit()
                         }
                         winit::keyboard::Key::Named(winit::keyboard::NamedKey::F5) => {
-                            self.nes.reset()
+                            self.emu.reset()
                         }
                         _ => {}
                     }
                 }
                 self.rebuild_pad(event.physical_key, down);
-                self.nes.set_input(0, &self.pad);
+                self.emu.set_input(0, &self.pad);
             }
             WindowEvent::Resized(size) => {
                 if let Some(pixels) = &mut self.pixels {
@@ -118,11 +121,11 @@ impl ApplicationHandler for App {
                 }
             }
             WindowEvent::RedrawRequested => {
-                self.nes.run_frame();
+                self.emu.run_frame();
                 if let Some(pixels) = &mut self.pixels {
                     pixels
                         .frame_mut()
-                        .copy_from_slice(&self.nes.frame().pixels);
+                        .copy_from_slice(&self.emu.frame().pixels);
                     if let Err(e) = pixels.render() {
                         log::error!("render failed: {e}");
                         event_loop.exit();
@@ -149,13 +152,26 @@ fn main() {
 
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: multyemu <rom.nes>");
+        eprintln!("usage: multyemu <rom> (supported: .nes .gba .sfc/.smc .md/.gen/.smd)");
         std::process::exit(2);
     }
 
+    let emu = match build_emulator(&args[1]) {
+        Ok(emu) => emu,
+        Err(e) => {
+            eprintln!("error: {e}");
+            std::process::exit(1);
+        }
+    };
+
     let event_loop = EventLoop::new().expect("event loop");
     event_loop.set_control_flow(ControlFlow::Poll);
-    let mut app = App::new(&args[1]);
+    let mut app = App {
+        emu,
+        window: None,
+        pixels: None,
+        pad: InputState::default(),
+    };
     if let Err(e) = event_loop.run_app(&mut app) {
         eprintln!("error: {e}");
         std::process::exit(1);

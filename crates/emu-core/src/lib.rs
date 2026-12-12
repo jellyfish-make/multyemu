@@ -36,14 +36,15 @@ pub struct InputState {
 }
 
 /// The contract every console module implements.
+///
+/// The trait is object-safe so front-ends can hold `Box<dyn Emulator>` and
+/// select the machine at runtime.
 pub trait Emulator {
-    type Error: std::fmt::Display;
-
     /// The short name of the emulated machine, e.g. `"NES"`.
     fn name(&self) -> &'static str;
 
     /// Load a cartridge / ROM image from its raw file bytes.
-    fn load_rom(&mut self, rom: &[u8]) -> Result<(), Self::Error>;
+    fn load_rom(&mut self, rom: &[u8]) -> Result<(), String>;
 
     /// Power-cycle the machine (ROM, if loaded, stays inserted).
     fn reset(&mut self);

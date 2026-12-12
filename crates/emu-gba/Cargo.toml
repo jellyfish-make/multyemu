@@ -1,0 +1,9 @@
+[package]
+name = "emu-gba"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Game Boy Advance module for multyemu (foundation: header, memory, ARM7TDMI start)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }
