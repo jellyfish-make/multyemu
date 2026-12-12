@@ -28,19 +28,14 @@ PR singola.
 
 | Console | Anno | CPU | Livello attuale | Livello target |
 |---|---|---|---|---|
-| NES / Famicom | 1983 | 6502 @ 1,79 MHz | L1 (CPU completa, PPU scanline) | **L4** |
-| GBA | 2001 | ARM7TDMI @ 16,78 MHz | L1 (header + branch) | **L3** |
+| NES / Famicom | 1983 | 6502 @ 1,79 MHz | L1 (CPU+PPU, mapper 0/2/3) | **L4** |
+| GBA | 2001 | ARM7TDMI @ 16,78 MHz | L1 (header + istruzioni dati/memoria di base) | **L3** |
 | SNES | 1990 | 65816 @ 3,58 MHz | L0 | **L3** |
 | Mega Drive / Genesis | 1988 | 68000 @ 7,6 MHz | L0 | **L3** |
-
-### Prossime (roadmap operativa)
-
-| Console | Anno | CPU | Perché adesso ha senso |
-|---|---|---|---|
-| CHIP-8 | 1977 | VM interpretata | ~300 righe: modulo di riferimento completo |
-| Game Boy / Color | 1989/98 | SM83 @ 4/8 MHz | Documentazione eccellente, analogie col flusso NES |
-| Atari 2600 | 1977 | 6507 @ 1,19 MHz | Il 6502 è già fatto; il lavoro vero è il TIA |
-| Master System / Game Gear | 1985/90 | Z80 @ 3,58 MHz | VDP condiviso con la famiglia Sega |
+| CHIP-8 | 1977 | VM interpretata | **L2 — completa e giocabile** (modulo di riferimento) | L2 ✅ |
+| Game Boy / Color | 1989/98 | SM83 @ 4/8 MHz | L0 (header + MBC + stub SM83) | **L3** |
+| Atari 2600 | 1977 | 6507 @ 1,19 MHz | L0 (bank switching + stub TIA/RIOT) | **L3** |
+| Master System / Game Gear | 1985/90 | Z80 @ 3,58 MHz | L0 (header + stub Z80) | **L3** |
 
 ### Candidati futuri (decideremo quando la fondazione è solida)
 

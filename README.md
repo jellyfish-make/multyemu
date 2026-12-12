@@ -7,8 +7,12 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 ## Struttura
 
 - `crates/emu-core` — trait e tipi condivisi (framebuffer, input, interfaccia `Emulator`)
-- `crates/emu-nes` — Nintendo Entertainment System (mapper NROM)
-- `crates/emu-gba` — Game Boy Advance (base: header, memoria, avvio ARM7TDMI)
+- `crates/emu-nes` — Nintendo Entertainment System (mapper NROM/UxROM/CNROM)
+- `crates/emu-gba` — Game Boy Advance (base: header, memoria, ARM7TDMI avviato)
+- `crates/emu-chip8` — CHIP-8, completa e giocabile (modulo di riferimento)
+- `crates/emu-gb` — Game Boy / Color (base: header, MBC, SM83 avviato)
+- `crates/emu-sms` — Master System / Game Gear (base: header TMR SEGA, Z80)
+- `crates/emu-2600` — Atari 2600 (base: bank switching, TIA/RIOT)
 - `crates/emu-snes` — Super Nintendo (segnaposto: rilevamento LoROM/HiROM)
 - `crates/emu-md` — Mega Drive / Genesis (segnaposto: header SEGA + vettori 68000)
 - `crates/emu-dc` — Dreamcast (segnaposto: header IP.BIN + registro SH-4)
@@ -41,18 +45,29 @@ Il modulo console viene scelto dall'estensione del file:
 ```bash
 cargo run --release -p emu-frontend -- /percorso/rom.nes   # NES
 cargo run --release -p emu-frontend -- /percorso/rom.gba   # GBA (solo avvio)
+cargo run --release -p emu-frontend -- /percorso/rom.gb    # Game Boy (base)
+cargo run --release -p emu-frontend -- /percorso/rom.sms   # Master System (base)
+cargo run --release -p emu-frontend -- /percorso/rom.gg    # Game Gear (base)
+cargo run --release -p emu-frontend -- /percorso/rom.a26   # Atari 2600 (base)
+cargo run --release -p emu-frontend -- /percorso/rom.ch8   # CHIP-8 (giocabile!)
 cargo run --release -p emu-frontend -- /percorso/rom.sfc   # SNES (segnaposto)
 cargo run --release -p emu-frontend -- /percorso/rom.md    # Mega Drive (segnaposto)
 cargo run --release -p emu-frontend -- /percorso/rom.gdi   # Dreamcast (segnaposto)
 ```
 
+CHIP-8 usa la tastiera, due giocatori: 1234 (pulsanti) e QWER (direzioni)
+per il giocatore 1, ASDF (pulsanti) e Z/X/C/V (direzioni) per il giocatore 2.
+
 ## Tabella di compatibilità
 
 | Console | Stato |
 |---|---|
-| NES (NROM) | base completa, in sviluppo attivo |
+| CHIP-8 | completa e giocabile (modulo di riferimento) |
+| NES (NROM/UxROM/CNROM) | base completa, in sviluppo attivo |
 | GBA | base: header + memoria + CPU avviata |
+| Game Boy / Color | base: header + MBC + SM83 |
+| Master System / Game Gear | base: header + Z80 |
+| Atari 2600 | base: bank switching + TIA/RIOT |
 | SNES | segnaposto strutturato |
 | Mega Drive | segnaposto strutturato |
 | Dreamcast | segnaposto strutturato (preferita del fondatore 😄) |
-| CHIP-8, Game Boy, Atari 2600 | in roadmap |

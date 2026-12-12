@@ -11,20 +11,50 @@ l'emulazione sul primo opcode non ancora gestito: è il punto di ripartenza).
 
 ### NES — il modulo più avanzato
 - ✅ Parser iNES, mapper 0 (NROM 16/32KB), mirroring H/V
+- ✅ Mapper 2 (UxROM) e 3 (CNROM) con bank switching
 - ✅ CPU 6502 completa (opcode ufficiali, cicli con penalità)
 - ✅ PPU: scroll loopy, background + sprite, sprite-0 hit, vblank/NMI, OAM DMA
 - ✅ Controller standard, APU segnaposto
-- ⬜ Prossimi strati: mapper 1 (MMC1) e 2 (UxROM) → APU (2 onde quadre,
-  triangolo, noise, DMC) → timing PPU dot-by-dot (raster mid-scanline)
+- ⬜ Prossimi strati: mapper 1 (MMC1) → APU (2 onde quadre, triangolo, noise,
+  DMC) → timing PPU dot-by-dot (raster mid-scanline)
 - 📚 Riferimenti: [NESdev Wiki](https://www.nesdev.org/wiki/NES_reference_guide)
 
 ### GBA — base
 - ✅ Header cartuccia con checksum, memoria (EWRAM/IWRAM/VRAM), bus ROM
-- ✅ ARM7TDMI: registri + branch ARM (B/BL); si ferma sul primo opcode non implementato
-- ⬜ Prossimi strati: istruzioni ARM dati (mov/ldr/str/add/sub) → Thumb →
-  BIOS boot → PPU (modalità 0-2) → APU → timer/DMA/IRQ
+- ✅ ARM7TDMI: branch (B/BL), istruzioni dati con immediato (mov/add/sub/cmp/
+  and/orr/mvn... con flag), LDR/STR/LDRB/STRB a indirizzamento immediato;
+  si ferma sul primo opcode non implementato
+- ⬜ Prossimi strati: addressing register/shifted → altri gruppi di istruzioni →
+  Thumb → BIOS boot → PPU (modalità 0-2) → APU → timer/DMA/IRQ
 - 📚 Riferimenti: [GBATEK](https://problemkaputt.de/gbatek.htm),
   [Tonc](https://www.coranac.com/tonc/text/toc.htm)
+
+### CHIP-8 — completa, modulo di riferimento
+- ✅ Tutti gli opcode, timer audio/ritardo, beep
+- ✅ Display 64×32, keypad a 2 giocatori (mappato sulla tastiera nel front-end)
+- ✅ 13 test; è l'esempio end-to-end da copiare per i nuovi moduli
+- 📚 Riferimenti: [Cowgod's Chip-8 Reference](http://devernay.free.fr/hackman/c8.html)
+
+### Game Boy / Color — base L0
+- ✅ Parser header (logo Nintendo, checksum, titolo), rilevamento MBC
+- ✅ SM83: registri + istruzioni di avvio; si ferma sul primo opcode non gestito
+- ⬜ Prossimi strati: core SM83 completo → PPU (BG + window + sprite) →
+  MBC1/2/3/5 attive → timer/APU → CGB (doppia velocità, palette)
+- 📚 Riferimenti: [Pan Docs](https://gbdev.io/pandocs/)
+
+### Atari 2600 — base L0
+- ✅ Rilevamento schema di bank switching (2K/4K/F8/F6/F4)
+- ✅ Struttura TIA + RIOT (RAM 128 byte); si ferma sul primo opcode non gestito
+- ⬜ Prossimi strati: 6507 (quasi un 6502: riutilizzo) → TIA reale (WSYNC,
+  HMOVE, collisioni, sprite) → audio → profili per gioco (sticky)
+- 📚 Riferimenti: [Stella Programmer's Guide](https://problemkaputt.de/2600.htm)
+
+### Master System / Game Gear — base L0
+- ✅ Header TMR SEGA (con/eccezioni), rilevamento regionale, GameGear 160×144
+- ✅ Z80: registri + struttura; si ferma sul primo opcode non gestito
+- ⬜ Prossimi strati: core Z80 completo → VDP (modalità 4) → PSG SN76489 →
+  porte controller, paletta GG
+- 📚 Riferimenti: [SMS Power! docs](https://www.smspower.org/Development/Docs)
 
 ### SNES — segnaposto strutturato
 - ✅ Rilevamento LoROM/HiROM con verifica checksum, registro titolo
@@ -51,14 +81,13 @@ l'emulazione sul primo opcode non ancora gestito: è il punto di ripartenza).
   [yabause/kronos docs](https://github.com/Yabause/yabause)
 
 ### Prossime candidate (in ordine di sforzo crescente)
-1. **CHIP-8** — macchina virtuale, ~300 righe; il modulo perfetto da usare
-   come esempio di riferimento per un modulo completo end-to-end.
-2. **Game Boy** — SM83 + MBC + 160x144; benissima documentazione (Pan Docs),
-   tanta analogia con il flusso già usato per il NES.
-3. **Atari 2600** — 6507 (cugino del 6502) + TIA; il processore è quasi gratis,
-   il lavoro vero è il TIA.
-4. **Sega Master System / Game Gear** — Z80 + VDP, condividono molto col
-   Game Boy (layout tastiera) e col Mega Drive (VDP).
+1. **MMC1 + APU NES** — completa la console più avanzata del progetto.
+2. **Core SM83 Game Boy** — da base L0 a L1: il flusso è identico a quello
+   già usato per il NES.
+3. **Core Z80 (SMS/GG)** — uno dei due core CPU mancanti (l'altro è il 6507).
+
+Le candidate della precedente roadmap (CHIP-8, Game Boy, Atari 2600,
+Master System/Game Gear) sono state aggiunte: vedi le sezioni qui sopra.
 
 Non pianificate: console 3D (N64, PS1, Saturn, 3DS...). Richiedono anni di
 lavoro e una base di infrastruttura (timing, shader, GPU) che verrà prima.
