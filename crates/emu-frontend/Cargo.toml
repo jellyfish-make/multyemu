@@ -16,6 +16,10 @@ emu-gba = { path = "../emu-gba" }
 emu-snes = { path = "../emu-snes" }
 emu-md = { path = "../emu-md" }
 emu-dc = { path = "../emu-dc" }
+emu-gb = { path = "../emu-gb" }
+emu-sms = { path = "../emu-sms" }
+emu-2600 = { path = "../emu-2600" }
+emu-chip8 = { path = "../emu-chip8" }
 env_logger = "0.11"
 log = "0.4"
 pixels = "0.15"

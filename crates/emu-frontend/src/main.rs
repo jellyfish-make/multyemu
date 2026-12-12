@@ -10,6 +10,10 @@ use emu_core::{Emulator, InputState};
 use emu_gba::Gba;
 use emu_md::MegaDrive;
 use emu_dc::Dreamcast;
+use emu_gb::GameBoy;
+use emu_sms::{GameGear, Sms};
+use emu_2600::Atari2600;
+use emu_chip8::Chip8;
 use emu_nes::Nes;
 use emu_snes::Snes;
 use pixels::{Pixels, SurfaceTexture};
@@ -35,8 +39,13 @@ fn build_emulator(path: &str) -> Result<Box<dyn Emulator>, String> {
         "sfc" | "smc" => load_box(Snes::new(), &bytes),
         "md" | "gen" | "smd" => load_box(MegaDrive::new(), &bytes),
         "dc" | "gdi" | "cdi" => load_box(Dreamcast::new(), &bytes),
+        "gb" | "gbc" => load_box(GameBoy::new(), &bytes),
+        "sms" => load_box(Sms::new(), &bytes),
+        "gg" => load_box(GameGear::new(), &bytes),
+        "a26" => load_box(Atari2600::new(), &bytes),
+        "ch8" => load_box(Chip8::new(), &bytes),
         other => Err(format!(
-            "unknown ROM type '.{other}' (supported: .nes, .gba, .sfc/.smc, .md/.gen/.smd, .dc/.gdi)"
+            "unknown ROM type '.{other}' (supported: .nes, .gba, .sfc/.smc, .md/.gen/.smd, .dc/.gdi, .gb/.gbc, .sms, .gg, .a26, .ch8)"
         )),
     }
 }
@@ -53,22 +62,46 @@ struct App {
     emu: Box<dyn Emulator>,
     window: Option<Arc<Window>>,
     pixels: Option<Pixels<'static>>,
-    pad: InputState,
+    pads: [InputState; 2],
 }
 
 impl App {
-    fn rebuild_pad(&mut self, key: PhysicalKey, down: bool) {
+    /// Player 0: standard console layout. Player 1: extra keys used by
+    /// CHIP-8 (rows 3-4 of its keypad).
+    fn rebuild_pads(&mut self, key: PhysicalKey, down: bool) {
         match key {
-            PhysicalKey::Code(KeyCode::KeyZ) => self.pad.a = down,
-            PhysicalKey::Code(KeyCode::KeyX) => self.pad.b = down,
-            PhysicalKey::Code(KeyCode::ShiftLeft) | PhysicalKey::Code(KeyCode::ShiftRight) => {
-                self.pad.select = down
+            PhysicalKey::Code(KeyCode::KeyZ) => {
+                self.pads[0].a = down;
+                self.pads[1].up = down; // CHIP-8 key A
             }
-            PhysicalKey::Code(KeyCode::Enter) => self.pad.start = down,
-            PhysicalKey::Code(KeyCode::ArrowUp) => self.pad.up = down,
-            PhysicalKey::Code(KeyCode::ArrowDown) => self.pad.down = down,
-            PhysicalKey::Code(KeyCode::ArrowLeft) => self.pad.left = down,
-            PhysicalKey::Code(KeyCode::ArrowRight) => self.pad.right = down,
+            PhysicalKey::Code(KeyCode::KeyX) => {
+                self.pads[0].b = down;
+                self.pads[1].down = down; // CHIP-8 key 0
+            }
+            PhysicalKey::Code(KeyCode::ShiftLeft) | PhysicalKey::Code(KeyCode::ShiftRight) => {
+                self.pads[0].select = down
+            }
+            PhysicalKey::Code(KeyCode::Enter) => self.pads[0].start = down,
+            PhysicalKey::Code(KeyCode::ArrowUp) => self.pads[0].up = down,
+            PhysicalKey::Code(KeyCode::ArrowDown) => self.pads[0].down = down,
+            PhysicalKey::Code(KeyCode::ArrowLeft) => self.pads[0].left = down,
+            PhysicalKey::Code(KeyCode::ArrowRight) => self.pads[0].right = down,
+
+            PhysicalKey::Code(KeyCode::Digit1) => self.pads[0].a = down,
+            PhysicalKey::Code(KeyCode::Digit2) => self.pads[0].b = down,
+            PhysicalKey::Code(KeyCode::Digit3) => self.pads[0].select = down,
+            PhysicalKey::Code(KeyCode::Digit4) => self.pads[0].start = down,
+            PhysicalKey::Code(KeyCode::KeyQ) => self.pads[0].up = down,
+            PhysicalKey::Code(KeyCode::KeyW) => self.pads[0].down = down,
+            PhysicalKey::Code(KeyCode::KeyE) => self.pads[0].left = down,
+            PhysicalKey::Code(KeyCode::KeyR) => self.pads[0].right = down,
+
+            PhysicalKey::Code(KeyCode::KeyA) => self.pads[1].a = down,    // key 7
+            PhysicalKey::Code(KeyCode::KeyS) => self.pads[1].b = down,    // key 8
+            PhysicalKey::Code(KeyCode::KeyD) => self.pads[1].select = down, // key 9
+            PhysicalKey::Code(KeyCode::KeyF) => self.pads[1].start = down, // key E
+            PhysicalKey::Code(KeyCode::KeyC) => self.pads[1].left = down, // key B
+            PhysicalKey::Code(KeyCode::KeyV) => self.pads[1].right = down, // key F
             _ => {}
         }
     }
@@ -114,8 +147,9 @@ impl ApplicationHandler for App {
                         _ => {}
                     }
                 }
-                self.rebuild_pad(event.physical_key, down);
-                self.emu.set_input(0, &self.pad);
+                self.rebuild_pads(event.physical_key, down);
+                self.emu.set_input(0, &self.pads[0]);
+                self.emu.set_input(1, &self.pads[1]);
             }
             WindowEvent::Resized(size) => {
                 if let Some(pixels) = &mut self.pixels {
@@ -172,7 +206,7 @@ fn main() {
         emu,
         window: None,
         pixels: None,
-        pad: InputState::default(),
+        pads: [InputState::default(); 2],
     };
     if let Err(e) = event_loop.run_app(&mut app) {
         eprintln!("error: {e}");
