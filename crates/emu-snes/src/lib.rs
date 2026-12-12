@@ -1,8 +1,9 @@
-//! Super Nintendo module (placeholder).
+//! Super Nintendo module (base).
 //!
 //! Today: ROM detection (LoROM / HiROM, checksum-validated) and the 65816
-//! register model. Nothing executes yet — see `docs/ROADMAP.md` for the
-//! intended layer order (65816 core, PPU modes 0-7, APU/DSP, DMA).
+//! foundation — emulation-mode subset (LDA/STA, INX/DEX, JMP, BRA) with N/Z
+//! flags. See `docs/ROADMAP.md` for the intended layer order (wider 65816
+//! core, PPU modes 0-7, APU/DSP, DMA).
 
 pub mod cart;
 pub mod cpu;
