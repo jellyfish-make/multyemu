@@ -14,6 +14,9 @@ use emu_gb::GameBoy;
 use emu_sms::{GameGear, Sms};
 use emu_2600::Atari2600;
 use emu_chip8::Chip8;
+use emu_pce::Pce;
+use emu_7800::Atari7800;
+use emu_ngp::Ngp;
 use emu_nes::Nes;
 use emu_snes::Snes;
 use pixels::{Pixels, SurfaceTexture};
@@ -44,8 +47,11 @@ fn build_emulator(path: &str) -> Result<Box<dyn Emulator>, String> {
         "gg" => load_box(GameGear::new(), &bytes),
         "a26" => load_box(Atari2600::new(), &bytes),
         "ch8" => load_box(Chip8::new(), &bytes),
+        "pce" => load_box(Pce::new(), &bytes),
+        "a78" => load_box(Atari7800::new(), &bytes),
+        "ngp" | "ngc" => load_box(Ngp::new(), &bytes),
         other => Err(format!(
-            "unknown ROM type '.{other}' (supported: .nes, .gba, .sfc/.smc, .md/.gen/.smd, .dc/.gdi, .gb/.gbc, .sms, .gg, .a26, .ch8)"
+            "unknown ROM type '.{other}' (supported: .nes, .gba, .sfc/.smc, .md/.gen/.smd, .dc/.gdi, .gb/.gbc, .sms, .gg, .a26, .ch8, .pce, .a78, .ngp/.ngc)"
         )),
     }
 }

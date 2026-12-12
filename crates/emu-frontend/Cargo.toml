@@ -20,6 +20,9 @@ emu-gb = { path = "../emu-gb" }
 emu-sms = { path = "../emu-sms" }
 emu-2600 = { path = "../emu-2600" }
 emu-chip8 = { path = "../emu-chip8" }
+emu-pce = { path = "../emu-pce" }
+emu-7800 = { path = "../emu-7800" }
+emu-ngp = { path = "../emu-ngp" }
 env_logger = "0.11"
 log = "0.4"
 pixels = "0.15"
