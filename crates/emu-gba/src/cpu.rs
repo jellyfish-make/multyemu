@@ -79,7 +79,12 @@ impl Arm7TDMI {
                 Step::Ran(3)
             }
             0b001 => self.dp_imm(instr),
+            0b000 => self.dp_reg(instr),
             0b010 => self.single_data_imm(bus, instr),
+            0b011 => {
+                let off = self.r[(instr & 0xF) as usize];
+                self.single_data(bus, instr, off)
+            }
             _ => Step::Unimplemented,
         }
     }
@@ -108,25 +113,8 @@ impl Arm7TDMI {
         }
     }
 
-    /// Data processing with immediate operand 2 (rotated 8-bit value).
-    fn dp_imm(&mut self, instr: u32) -> Step {
-        let op = (instr >> 21) & 0xF;
-        let s = instr & (1 << 20) != 0;
-        let rn = ((instr >> 16) & 0xF) as usize;
-        let rd = ((instr >> 12) & 0xF) as usize;
-        let rot = ((instr >> 8) & 0xF) as u32;
-        let imm8 = instr & 0xFF;
-        let shifted = if rot == 0 {
-            imm8
-        } else {
-            imm8.rotate_right(rot * 2)
-        };
-        let shifter_carry = rot != 0 && shifted & 0x8000_0000 != 0;
-        let a = self.r[rn];
-        let b = shifted;
-        let cmp_like = (0x8..=0xB).contains(&op);
-
-        let (result, carry, overflow) = match op {
+    fn alu(&self, op: u32, a: u32, b: u32, shifter_carry: bool) -> (u32, bool, bool) {
+        match op {
             0x0 => (a & b, shifter_carry, false),          // AND
             0x1 => (a ^ b, shifter_carry, false),          // EOR
             0x2 => adc32(a, !b, true),                     // SUB
@@ -143,8 +131,20 @@ impl Arm7TDMI {
             0xD => (b, shifter_carry, false),              // MOV
             0xE => (a & !b, shifter_carry, false),         // BIC
             _ => (!b, shifter_carry, false),               // MVN
-        };
+        }
+    }
 
+    /// Shared body of all data-processing forms: applies the ALU to `a` and
+    /// the already-computed operand 2, updating flags and destination.
+    fn dp_apply(&mut self, instr: u32, b: u32, shifter_carry: bool) -> Step {
+        let op = (instr >> 21) & 0xF;
+        let s = instr & (1 << 20) != 0;
+        let rn = ((instr >> 16) & 0xF) as usize;
+        let rd = ((instr >> 12) & 0xF) as usize;
+        let a = self.r[rn];
+        let cmp_like = (0x8..=0xB).contains(&op);
+
+        let (result, carry, overflow) = self.alu(op, a, b, shifter_carry);
         if s || cmp_like {
             self.set_nz32(result);
             self.set_cv(carry, overflow);
@@ -155,8 +155,73 @@ impl Arm7TDMI {
         Step::Ran(1)
     }
 
+    /// Data processing with immediate operand 2 (rotated 8-bit value).
+    fn dp_imm(&mut self, instr: u32) -> Step {
+        let rot = ((instr >> 8) & 0xF) as u32;
+        let imm8 = instr & 0xFF;
+        let shifted = if rot == 0 {
+            imm8
+        } else {
+            imm8.rotate_right(rot * 2)
+        };
+        let shifter_carry = rot != 0 && shifted & 0x8000_0000 != 0;
+        self.dp_apply(instr, shifted, shifter_carry)
+    }
+
+    /// Data processing with register operand 2, shifted by an immediate
+    /// amount (LSL/LSR/ASR/ROR, RRX for rotate-by-one-with-carry).
+    fn dp_reg(&mut self, instr: u32) -> Step {
+        if instr & (1 << 4) != 0 {
+            // Multiply, halfword transfer and similar layouts: later layer.
+            return Step::Unimplemented;
+        }
+        let rm = (instr & 0xF) as usize;
+        let amount = (instr >> 7) & 0x1F;
+        let val = self.r[rm];
+        let (shifted, shifter_carry) = match (instr >> 5) & 0x3 {
+            0 => {
+                if amount == 0 {
+                    (val, false)                                     // LSL #0
+                } else {
+                    (val << amount, val & (1 << (32 - amount)) != 0) // LSL
+                }
+            }
+            1 => {
+                if amount == 0 {
+                    (0, val & 0x8000_0000 != 0)                      // LSR #32
+                } else {
+                    (val >> amount, val & (1 << (amount - 1)) != 0)  // LSR
+                }
+            }
+            2 => {
+                if amount == 0 {
+                    // ASR #32: all bits become the sign bit
+                    (0xFFFF_FFFF * (val >> 31), val & 0x8000_0000 != 0)
+                } else {
+                    ((((val as i32) >> amount) as u32), val & (1 << (amount - 1)) != 0)
+                }
+            }
+            3 => {
+                if amount == 0 {
+                    // RRX: rotate right one through the carry
+                    let cin = self.get_c();
+                    (((cin as u32) << 31) | (val >> 1), val & 1 != 0)
+                } else {
+                    // ROR
+                    (val.rotate_right(amount), val & (1 << (amount - 1)) != 0)
+                }
+            }
+            _ => unreachable!(),
+        };
+        self.dp_apply(instr, shifted, shifter_carry)
+    }
+
     /// Single data transfer (LDR/STR) with immediate offset, word or byte.
     fn single_data_imm(&mut self, bus: &mut dyn Bus, instr: u32) -> Step {
+        self.single_data(bus, instr, instr & 0xFFF)
+    }
+
+    fn single_data(&mut self, bus: &mut dyn Bus, instr: u32, off: u32) -> Step {
         let rn = ((instr >> 16) & 0xF) as usize;
         let rd = ((instr >> 12) & 0xF) as usize;
         let up = instr & (1 << 23) != 0;
@@ -164,7 +229,6 @@ impl Arm7TDMI {
         let writeback = instr & (1 << 21) != 0;
         let pre = instr & (1 << 24) != 0;
         let load = instr & (1 << 20) != 0;
-        let off = instr & 0xFFF;
         let base = self.r[rn];
         let off = if up { off } else { off.wrapping_neg() };
         let addr = if pre { base.wrapping_add(off) } else { base };
@@ -363,6 +427,43 @@ mod tests {
     }
 
     #[test]
+    fn add_register_operand() {
+        // ADD R0, R1, R2
+        let mut cpu = Arm7TDMI::new();
+        cpu.r[1] = 2;
+        cpu.r[2] = 3;
+        cpu.r[15] = 0x0800_0000;
+        let mut mem = Mem(HashMap::from([(0x0800_0000, 0xE081_0002)]));
+        cpu.step(&mut mem);
+        assert_eq!(cpu.r[0], 5);
+    }
+
+    #[test]
+    fn mov_register_shifted_left() {
+        // MOV R0, R1, LSL #2
+        let mut cpu = Arm7TDMI::new();
+        cpu.r[1] = 3;
+        cpu.r[15] = 0x0800_0000;
+        let mut mem = Mem(HashMap::from([(0x0800_0000, 0xE1A0_0101)]));
+        cpu.step(&mut mem);
+        assert_eq!(cpu.r[0], 12);
+    }
+
+    #[test]
+    fn adds_register_sets_carry_and_zero() {
+        // ADDS R0, R1, R2 with 0xFFFFFFFF + 1
+        let mut cpu = Arm7TDMI::new();
+        cpu.r[1] = 0xFFFF_FFFF;
+        cpu.r[2] = 1;
+        cpu.r[15] = 0x0800_0000;
+        let mut mem = Mem(HashMap::from([(0x0800_0000, 0xE091_0002)]));
+        cpu.step(&mut mem);
+        assert_eq!(cpu.r[0], 0);
+        assert_eq!(cpu.cpsr & C, C);
+        assert_eq!(cpu.cpsr & Z, Z);
+    }
+
+    #[test]
     fn strb_and_ldrb() {
         let mut cpu = Arm7TDMI::new();
         cpu.r[1] = 0x0000_00AB;
@@ -375,5 +476,30 @@ mod tests {
         mem.0.insert(0x0800_0004, 0xE5D2_0000); // LDRB R0, [R2]
         cpu.step(&mut mem);
         assert_eq!(cpu.r[0], 0xAB);
+    }
+
+    #[test]
+    fn str_and_ldr_with_register_offset() {
+        // STR R1, [R2, R3] then LDR R0, [R2, R3]
+        let mut cpu = Arm7TDMI::new();
+        cpu.r[1] = 0x1234;
+        cpu.r[2] = 0x0200_0000;
+        cpu.r[3] = 0x10;
+        cpu.r[15] = 0x0800_0000;
+        let mut mem = Mem(HashMap::from([(0x0800_0000, 0xE782_1003)]));
+        cpu.step(&mut mem);
+        assert_eq!(mem.0.get(&0x0200_0010), Some(&0x1234));
+        mem.0.insert(0x0800_0004, 0xE792_0003);
+        cpu.step(&mut mem);
+        assert_eq!(cpu.r[0], 0x1234);
+    }
+
+    #[test]
+    fn multiply_group_is_unimplemented() {
+        // MUL R0, R1, R2 has bit 4 set inside group 000
+        let mut cpu = Arm7TDMI::new();
+        cpu.r[15] = 0x0800_0000;
+        let mut mem = Mem(HashMap::from([(0x0800_0000, 0xE003_0291)]));
+        assert!(matches!(cpu.step(&mut mem), Step::Unimplemented));
     }
 }
