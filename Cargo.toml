@@ -6,6 +6,7 @@ members = [
     "crates/emu-gba",
     "crates/emu-snes",
     "crates/emu-md",
+    "crates/emu-dc",
     "crates/emu-frontend",
 ]
 

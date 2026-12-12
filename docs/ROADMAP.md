@@ -42,6 +42,14 @@ l'emulazione sul primo opcode non ancora gestito: è il punto di ripartenza).
 - 📚 Riferimenti: [MD docs su Sega Retro](https://segaretro.org/),
   [SGDK docs](https://github.com/Stephane-D/SGDK)
 
+### Dreamcast — base L0 (la preferita del fondatore)
+- ✅ Header IP.BIN (magic, regioni, prodotto, boot file, titolo, maker)
+- ✅ Registro SH-4 + entry point $8C008000 (dove il BIOS salta su IP.BIN)
+- ⬜ Prossimi strati: immagini disco (GDI/CDI/CHD, de-scrambling) → core SH-4
+  (istruzioni base) → AICA (audio) → PowerVR2 (TA + tile renderer)
+- 📚 Riferimenti: [Dreamcast programming (Marcus Comstedt)](https://mc.pp.se/dc/),
+  [yabause/kronos docs](https://github.com/Yabause/yabause)
+
 ### Prossime candidate (in ordine di sforzo crescente)
 1. **CHIP-8** — macchina virtuale, ~300 righe; il modulo perfetto da usare
    come esempio di riferimento per un modulo completo end-to-end.

@@ -1,0 +1,9 @@
+[package]
+name = "emu-dc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sega Dreamcast module for multyemu (placeholder: IP.BIN header + SH-4 registers)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }

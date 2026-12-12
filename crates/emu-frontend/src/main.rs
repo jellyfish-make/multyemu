@@ -9,6 +9,7 @@ use std::sync::Arc;
 use emu_core::{Emulator, InputState};
 use emu_gba::Gba;
 use emu_md::MegaDrive;
+use emu_dc::Dreamcast;
 use emu_nes::Nes;
 use emu_snes::Snes;
 use pixels::{Pixels, SurfaceTexture};
@@ -33,8 +34,9 @@ fn build_emulator(path: &str) -> Result<Box<dyn Emulator>, String> {
         "gba" => load_box(Gba::new(), &bytes),
         "sfc" | "smc" => load_box(Snes::new(), &bytes),
         "md" | "gen" | "smd" => load_box(MegaDrive::new(), &bytes),
+        "dc" | "gdi" | "cdi" => load_box(Dreamcast::new(), &bytes),
         other => Err(format!(
-            "unknown ROM type '.{other}' (supported: .nes, .gba, .sfc/.smc, .md/.gen/.smd)"
+            "unknown ROM type '.{other}' (supported: .nes, .gba, .sfc/.smc, .md/.gen/.smd, .dc/.gdi)"
         )),
     }
 }

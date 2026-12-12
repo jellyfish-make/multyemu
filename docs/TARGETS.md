@@ -91,7 +91,7 @@ promessa, e nessuna guasterà se arriva tardi.
 | Nintendo 64 | 1996 | MIPS R4300 | RDP microcode per gioco |
 | PlayStation 1 | 1994 | MIPS R3000A | GTE + CD-ROM; ampiamente documentata |
 | Sega Saturn | 1994 | 2× SH-2 + SCU | dual-CPU notoriamente difficile |
-| Dreamcast | 1998 | SH-4 | PowerVR2 + GD-ROM |
+| Dreamcast | 1998 | SH-4 | PowerVR2 + GD-ROM — **base L0 già presente**: il modulo preferito del fondatore 😄 |
 | Game Boy... Advance → Nintendo 3DS | 2011 | ARM11 dual-core | OS, 3D, firmware |
 | PSP | 2004 | MIPS R4000 | GE + firmware Sony |
 | GameCube / Wii | 2001/06 | PowerPC Gekko/Broadway | GPU ATi + IOS |
@@ -139,6 +139,8 @@ specifiche che `emu_core::Frame` e il front-end dovranno rispettare.
    si chiama onestamente base o segnaposto.
 4. I sogni 3D non guastano se arrivano tardi: il progetto è fatto per
    durare e per essere ripreso da chiunque, in qualsiasi punto.
+5. **La lista è chiusa**: ~32 target bastano. Nuove proposte entrano solo
+   sostituendo qualcosa, mai allargando.
 
 ## Criterio di accettazione "giocabile" (L2)
 

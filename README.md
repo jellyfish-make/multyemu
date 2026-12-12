@@ -11,6 +11,7 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 - `crates/emu-gba` — Game Boy Advance (base: header, memoria, avvio ARM7TDMI)
 - `crates/emu-snes` — Super Nintendo (segnaposto: rilevamento LoROM/HiROM)
 - `crates/emu-md` — Mega Drive / Genesis (segnaposto: header SEGA + vettori 68000)
+- `crates/emu-dc` — Dreamcast (segnaposto: header IP.BIN + registro SH-4)
 - `crates/emu-frontend` — app nativa (winit + pixels) per Windows, macOS e Linux
 
 I target (console e livelli di fedeltà) sono in [`docs/TARGETS.md`](docs/TARGETS.md);
@@ -42,6 +43,7 @@ cargo run --release -p emu-frontend -- /percorso/rom.nes   # NES
 cargo run --release -p emu-frontend -- /percorso/rom.gba   # GBA (solo avvio)
 cargo run --release -p emu-frontend -- /percorso/rom.sfc   # SNES (segnaposto)
 cargo run --release -p emu-frontend -- /percorso/rom.md    # Mega Drive (segnaposto)
+cargo run --release -p emu-frontend -- /percorso/rom.gdi   # Dreamcast (segnaposto)
 ```
 
 ## Tabella di compatibilità
@@ -52,4 +54,5 @@ cargo run --release -p emu-frontend -- /percorso/rom.md    # Mega Drive (segnapo
 | GBA | base: header + memoria + CPU avviata |
 | SNES | segnaposto strutturato |
 | Mega Drive | segnaposto strutturato |
+| Dreamcast | segnaposto strutturato (preferita del fondatore 😄) |
 | CHIP-8, Game Boy, Atari 2600 | in roadmap |
