@@ -29,23 +29,23 @@ PR singola.
 | Console | Anno | CPU | Livello attuale | Livello target |
 |---|---|---|---|---|
 | NES / Famicom | 1983 | 6502 @ 1,79 MHz | L1 (CPU+PPU, mapper 0/2/3) | **L4** |
-| GBA | 2001 | ARM7TDMI @ 16,78 MHz | L1 (header + istruzioni dati/memoria di base) | **L3** |
-| SNES | 1990 | 65816 @ 3,58 MHz | L0 | **L3** |
+| GBA | 2001 | ARM7TDMI @ 16,78 MHz | L1 (header + istruzioni dati/memoria con registro e shift) | **L3** |
+| SNES | 1990 | 65816 @ 3,58 MHz | L1 (65816 avviato in modalità emulazione) | **L3** |
 | Mega Drive / Genesis | 1988 | 68000 @ 7,6 MHz | L0 | **L3** |
 | CHIP-8 | 1977 | VM interpretata | **L2 — completa e giocabile** (modulo di riferimento) | L2 ✅ |
 | Game Boy / Color | 1989/98 | SM83 @ 4/8 MHz | L0 (header + MBC + stub SM83) | **L3** |
 | Atari 2600 | 1977 | 6507 @ 1,19 MHz | L0 (bank switching + stub TIA/RIOT) | **L3** |
 | Master System / Game Gear | 1985/90 | Z80 @ 3,58 MHz | L0 (header + stub Z80) | **L3** |
+| PC Engine / TurboGrafx-16 | 1987 | HuC6280 @ 7,16 MHz | L0 (header HuCard + stub HuC6280) | **L3** |
+| Atari 7800 | 1986 | Sally 6502C @ 1,79 MHz | L0 (header ATARI7800 + stub Sally/MARIA/RIOT) | **L3** |
+| Neo Geo Pocket / Color | 1998/99 | TLCS-900H @ 6,14 MHz | L0 (header SNK + stub TLCS-900H) | **L2** |
 
 ### Candidati futuri (decideremo quando la fondazione è solida)
 
 | Console | Anno | CPU | Note |
 |---|---|---|---|
-| PC Engine / TurboGrafx-16 | 1987 | HuC6280 (6502 esteso) | Sfrutta l'esperienza 6502 |
-| Atari 7800 | 1986 | 6502C | RIOT/MARIA, libreria piccola |
 | Vectrex | 1982 | 6809 | Vettoriale: sfida display unica |
 | Virtual Boy | 1995 | V810 | 2D stereoscopico rosso: display doppio |
-| Neo Geo Pocket / Color | 1998/99 | TLC-2-16 | Handheld 16-bit, libreria contenuta |
 | WonderSwan / Color | 1999 | NEAC-K1 (16-bit) | Libreria piccola, buona per imparare |
 | Atari Lynx | 1989 | 65SC02 @ 4 MHz | Handheld, schermo ruotabile |
 
@@ -61,12 +61,9 @@ il resto arriva per strati.
 | SG-1000 | 1983 | Z80 | bassa — molto in comune con Master System |
 | ColecoVision | 1982 | Z80 | bassa — TMS9918 condiviso con SG-1000/SMS |
 | Atari 5200 | 1982 | 6502 | bassa — famiglia 2600/7800 |
-| PC Engine / TurboGrafx-16 | 1987 | HuC6280 (6502 esteso) | media — sfrutta l'esperienza 6502 |
-| Atari 7800 | 1986 | 6502C | bassa/media — RIOT/MARIA, libreria piccola |
 | Vectrex | 1982 | 6809 | media — display vettoriale: sfida presentazione unica |
 | Virtual Boy | 1995 | V810 | media — 2D stereoscopico rosso, display doppio |
 | Neo Geo AES/MVS | 1990 | 68000 + Z80 | alta — arcade di fascia alta, ma stesso core del Mega Drive |
-| Neo Geo Pocket / Color | 1998/99 | TLC-2-16 | media — libreria contenuta |
 | WonderSwan / Color | 1999 | NEAC-K1 | media — libreria piccola, buona per imparare |
 | Atari Lynx | 1989 | 65SC02 | media — handheld, schermo ruotabile |
 | Sega 32X | 1994 | 2× SH-2 | alta — add-on ibrido sopra il Mega Drive |
@@ -86,7 +83,7 @@ promessa, e nessuna guasterà se arriva tardi.
 | Nintendo 64 | 1996 | MIPS R4300 | RDP microcode per gioco |
 | PlayStation 1 | 1994 | MIPS R3000A | GTE + CD-ROM; ampiamente documentata |
 | Sega Saturn | 1994 | 2× SH-2 + SCU | dual-CPU notoriamente difficile |
-| Dreamcast | 1998 | SH-4 | PowerVR2 + GD-ROM — **base L0 già presente**: il modulo preferito del fondatore 😄 |
+| Dreamcast | 1998 | SH-4 | PowerVR2 + GD-ROM — **prime istruzioni SH-4 già presenti**: il modulo preferito del fondatore 😄 |
 | Game Boy... Advance → Nintendo 3DS | 2011 | ARM11 dual-core | OS, 3D, firmware |
 | PSP | 2004 | MIPS R4000 | GE + firmware Sony |
 | GameCube / Wii | 2001/06 | PowerPC Gekko/Broadway | GPU ATi + IOS |
@@ -110,6 +107,9 @@ specifiche che `emu_core::Frame` e il front-end dovranno rispettare.
 | Atari 2600 | ~160×192 (variabile) | 60 / 50 Hz | dipende dal gioco | Il gioco disegna il proprio timing: risoluzione libera |
 | Master System | 256×192 / 256×224 | 60 / 50 Hz | ~4:3 | Come VDP NES-family |
 | CHIP-8 | 64×32 | n/a (VM) | pixel larghi 2:1 sull'originale | SCELTO dal front-end: di default 2:1 |
+| PC Engine | 256×239 (fino a 352 wide) | 59,82 / 50,3 Hz | ~4:3 | VDC: il gioco sceglie la finestra attiva |
+| Atari 7800 | 320×228 / 160×228 | ~60 / ~50 Hz | ~4:3 | Display list MARIA: zona visibile a gioco |
+| Neo Geo Pocket / Color | 160×152 | ~60 Hz | ~10:9 | NGP mono: 4 toni; NGPC: palette 48 colori |
 
 ### Funzionalità di presentazione (trasversali a tutte le console)
 

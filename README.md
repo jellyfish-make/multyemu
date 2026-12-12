@@ -8,14 +8,17 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 
 - `crates/emu-core` — trait e tipi condivisi (framebuffer, input, interfaccia `Emulator`)
 - `crates/emu-nes` — Nintendo Entertainment System (mapper NROM/UxROM/CNROM)
-- `crates/emu-gba` — Game Boy Advance (base: header, memoria, ARM7TDMI avviato)
+- `crates/emu-gba` — Game Boy Advance (base: header, memoria, ARM7TDMI con prime istruzioni)
 - `crates/emu-chip8` — CHIP-8, completa e giocabile (modulo di riferimento)
 - `crates/emu-gb` — Game Boy / Color (base: header, MBC, SM83 avviato)
 - `crates/emu-sms` — Master System / Game Gear (base: header TMR SEGA, Z80)
 - `crates/emu-2600` — Atari 2600 (base: bank switching, TIA/RIOT)
-- `crates/emu-snes` — Super Nintendo (segnaposto: rilevamento LoROM/HiROM)
+- `crates/emu-pce` — PC Engine / TurboGrafx-16 (base: header HuCard, HuC6280)
+- `crates/emu-7800` — Atari 7800 (base: header ATARI7800, Sally, MARIA/RIOT)
+- `crates/emu-ngp` — Neo Geo Pocket / Color (base: header SNK, TLCS-900H)
+- `crates/emu-snes` — Super Nintendo (base: LoROM/HiROM, 65816 avviato)
 - `crates/emu-md` — Mega Drive / Genesis (segnaposto: header SEGA + vettori 68000)
-- `crates/emu-dc` — Dreamcast (segnaposto: header IP.BIN + registro SH-4)
+- `crates/emu-dc` — Dreamcast (base: IP.BIN + prime istruzioni SH-4)
 - `crates/emu-frontend` — app nativa (winit + pixels) per Windows, macOS e Linux
 
 I target (console e livelli di fedeltà) sono in [`docs/TARGETS.md`](docs/TARGETS.md);
@@ -50,9 +53,13 @@ cargo run --release -p emu-frontend -- /percorso/rom.sms   # Master System (base
 cargo run --release -p emu-frontend -- /percorso/rom.gg    # Game Gear (base)
 cargo run --release -p emu-frontend -- /percorso/rom.a26   # Atari 2600 (base)
 cargo run --release -p emu-frontend -- /percorso/rom.ch8   # CHIP-8 (giocabile!)
-cargo run --release -p emu-frontend -- /percorso/rom.sfc   # SNES (segnaposto)
+cargo run --release -p emu-frontend -- /percorso/rom.pce   # PC Engine (base)
+cargo run --release -p emu-frontend -- /percorso/rom.a78   # Atari 7800 (base)
+cargo run --release -p emu-frontend -- /percorso/rom.ngp   # Neo Geo Pocket (base)
+cargo run --release -p emu-frontend -- /percorso/rom.ngc   # Neo Geo Pocket Color (base)
+cargo run --release -p emu-frontend -- /percorso/rom.sfc   # SNES (base)
 cargo run --release -p emu-frontend -- /percorso/rom.md    # Mega Drive (segnaposto)
-cargo run --release -p emu-frontend -- /percorso/rom.gdi   # Dreamcast (segnaposto)
+cargo run --release -p emu-frontend -- /percorso/rom.gdi   # Dreamcast (base)
 ```
 
 CHIP-8 usa la tastiera, due giocatori: 1234 (pulsanti) e QWER (direzioni)
@@ -68,6 +75,9 @@ per il giocatore 1, ASDF (pulsanti) e Z/X/C/V (direzioni) per il giocatore 2.
 | Game Boy / Color | base: header + MBC + SM83 |
 | Master System / Game Gear | base: header + Z80 |
 | Atari 2600 | base: bank switching + TIA/RIOT |
-| SNES | segnaposto strutturato |
+| PC Engine / TurboGrafx-16 | base: header HuCard + HuC6280 |
+| Atari 7800 | base: header ATARI7800 + Sally + MARIA/RIOT |
+| Neo Geo Pocket / Color | base: header SNK + TLCS-900H |
+| SNES | base: LoROM/HiROM + 65816 avviato |
 | Mega Drive | segnaposto strutturato |
-| Dreamcast | segnaposto strutturato (preferita del fondatore 😄) |
+| Dreamcast | base: IP.BIN + prime istruzioni SH-4 (preferita del fondatore 😄) |
