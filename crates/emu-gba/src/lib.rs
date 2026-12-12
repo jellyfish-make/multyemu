@@ -64,6 +64,28 @@ impl cpu::Bus for GbaBus<'_> {
         }
     }
 
+    fn read8(&mut self, addr: u32) -> u8 {
+        match addr {
+            ROM_BASE..=0x08FF_FFFF => {
+                let off = (addr - ROM_BASE) as usize % self.rom.len().max(1);
+                *self.rom.get(off).unwrap_or(&0)
+            }
+            0x0200_0000..=0x0203_FFFF => self.ewram[(addr - 0x0200_0000) as usize],
+            0x0300_0000..=0x0300_7FFF => self.iwram[(addr - 0x0300_0000) as usize],
+            0x0600_0000..=0x0601_7FFF => self.vram[(addr - 0x0600_0000) as usize],
+            _ => 0,
+        }
+    }
+
+    fn write8(&mut self, addr: u32, val: u8) {
+        match addr {
+            0x0200_0000..=0x0203_FFFF => self.ewram[(addr - 0x0200_0000) as usize] = val,
+            0x0300_0000..=0x0300_7FFF => self.iwram[(addr - 0x0300_0000) as usize] = val,
+            0x0600_0000..=0x0601_7FFF => self.vram[(addr - 0x0600_0000) as usize] = val,
+            _ => {}
+        }
+    }
+
     fn write32(&mut self, addr: u32, val: u32) {
         let bytes = val.to_le_bytes();
         match addr {
