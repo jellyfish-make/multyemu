@@ -1,0 +1,9 @@
+[package]
+name = "emu-md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sega Mega Drive / Genesis module for multyemu (placeholder: ROM header + 68000 vectors)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }

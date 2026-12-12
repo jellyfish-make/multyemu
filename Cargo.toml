@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/emu-core",
+    "crates/emu-nes",
+    "crates/emu-gba",
+    "crates/emu-gb",
+    "crates/emu-sms",
+    "crates/emu-2600",
+    "crates/emu-chip8",
+    "crates/emu-snes",
+    "crates/emu-md",
+    "crates/emu-dc",
+    "crates/emu-frontend",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = "thin"

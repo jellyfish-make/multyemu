@@ -1,0 +1,9 @@
+[package]
+name = "emu-2600"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Atari 2600 module for multyemu (base: ROM bank scheme detection, TIA/RIOT stubs)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }

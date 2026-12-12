@@ -1,0 +1,26 @@
+[package]
+name = "emu-frontend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native desktop front-end for multyemu"
+
+[[bin]]
+name = "multyemu"
+path = "src/main.rs"
+
+[dependencies]
+emu-core = { path = "../emu-core" }
+emu-nes = { path = "../emu-nes" }
+emu-gba = { path = "../emu-gba" }
+emu-snes = { path = "../emu-snes" }
+emu-md = { path = "../emu-md" }
+emu-dc = { path = "../emu-dc" }
+emu-gb = { path = "../emu-gb" }
+emu-sms = { path = "../emu-sms" }
+emu-2600 = { path = "../emu-2600" }
+emu-chip8 = { path = "../emu-chip8" }
+env_logger = "0.11"
+log = "0.4"
+pixels = "0.15"
+winit = "0.30"

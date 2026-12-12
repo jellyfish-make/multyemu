@@ -1,0 +1,9 @@
+[package]
+name = "emu-snes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Super Nintendo module for multyemu (placeholder: ROM detection + CPU registers)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }
