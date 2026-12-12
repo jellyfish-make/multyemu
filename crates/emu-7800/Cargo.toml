@@ -1,0 +1,9 @@
+[package]
+name = "emu-7800"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Atari 7800 module for multyemu (base: ATARI7800 header, Sally registers, MARIA/RIOT stubs)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }

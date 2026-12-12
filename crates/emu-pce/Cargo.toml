@@ -1,0 +1,9 @@
+[package]
+name = "emu-pce"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PC Engine / TurboGrafx-16 module for multyemu (base: HuCard header, HuC6280 registers)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }

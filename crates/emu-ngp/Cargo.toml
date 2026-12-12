@@ -1,0 +1,9 @@
+[package]
+name = "emu-ngp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Neo Geo Pocket / Color module for multyemu (base: SNK header, TLCS-900H registers)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }
