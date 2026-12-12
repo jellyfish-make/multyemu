@@ -13,7 +13,9 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 - `crates/emu-md` — Mega Drive / Genesis (segnaposto: header SEGA + vettori 68000)
 - `crates/emu-frontend` — app nativa (winit + pixels) per Windows, macOS e Linux
 
-Il piano di sviluppo console per console è in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Il piano di sviluppo console per console è in [`docs/ROADMAP.md`](docs/ROADMAP.md);
+la visione a lungo range (salva stati, TAS, netplay...) è in
+[`docs/AMBITIONS.md`](docs/AMBITIONS.md).
 
 ## Aggiungere una nuova console
 
