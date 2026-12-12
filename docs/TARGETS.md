@@ -54,12 +54,50 @@ PR singola.
 | WonderSwan / Color | 1999 | NEAC-K1 (16-bit) | Libreria piccola, buona per imparare |
 | Atari Lynx | 1989 | 65SC02 @ 4 MHz | Handheld, schermo ruotabile |
 
-### Escluse per ora (console 3D)
+### Lista completa dei desideri (2D)
 
-N64, PlayStation, Saturn, Dreamcast, 3DS, PSP e successive: richiedono GPU,
-timing e infrastrutture (shader, precisione float) che verranno affrontate
-solo quando la fondazione 2D è solida. Restano in [`AMBITIONS.md`](AMBITIONS.md)
-come sogno, non come impegno.
+Oltre alle fondazione e alle prossime, queste sono le console 2D che vogliamo
+arrivare a emulare. **Ogni console di questa lista riceverà almeno la base L0**
+(parser cartuccia + crate strutturata + test): la base è sempre fattibile,
+il resto arriva per strati.
+
+| Console | Anno | CPU | Difficoltà stimata oltre la base |
+|---|---|---|---|
+| SG-1000 | 1983 | Z80 | bassa — molto in comune con Master System |
+| ColecoVision | 1982 | Z80 | bassa — TMS9918 condiviso con SG-1000/SMS |
+| Atari 5200 | 1982 | 6502 | bassa — famiglia 2600/7800 |
+| PC Engine / TurboGrafx-16 | 1987 | HuC6280 (6502 esteso) | media — sfrutta l'esperienza 6502 |
+| Atari 7800 | 1986 | 6502C | bassa/media — RIOT/MARIA, libreria piccola |
+| Vectrex | 1982 | 6809 | media — display vettoriale: sfida presentazione unica |
+| Virtual Boy | 1995 | V810 | media — 2D stereoscopico rosso, display doppio |
+| Neo Geo AES/MVS | 1990 | 68000 + Z80 | alta — arcade di fascia alta, ma stesso core del Mega Drive |
+| Neo Geo Pocket / Color | 1998/99 | TLC-2-16 | media — libreria contenuta |
+| WonderSwan / Color | 1999 | NEAC-K1 | media — libreria piccola, buona per imparare |
+| Atari Lynx | 1989 | 65SC02 | media — handheld, schermo ruotabile |
+| Sega 32X | 1994 | 2× SH-2 | alta — add-on ibrido sopra il Mega Drive |
+| Arcade (CPS-1/CPS-2 e simili) | anni '80-'90 | varia | lontana — richiede un sistema di driver per schede |
+
+### Sogni 3D (lista dei desideri, non impegno)
+
+Le console 3D **sono nella lista dei desideri** con la stessa regola: prima o
+poi almeno la base L0. Ma la loro L2+ richiede infrastrutture che non
+costruiremo finché la fondazione 2D non è solida: GPU/shader, timing 3D,
+precisione float e reverse engineering in quantità. Nessuna di queste è
+promessa, e nessuna guasterà se arriva tardi.
+
+| Console | Anno | CPU | Ostacolo principale oltre la base |
+|---|---|---|---|
+| Nintendo DS | 2004 | ARM9 + ARM7 | 3D low-level + doppio schermo; molto 2D: forse la prima del gruppo |
+| Nintendo 64 | 1996 | MIPS R4300 | RDP microcode per gioco |
+| PlayStation 1 | 1994 | MIPS R3000A | GTE + CD-ROM; ampiamente documentata |
+| Sega Saturn | 1994 | 2× SH-2 + SCU | dual-CPU notoriamente difficile |
+| Dreamcast | 1998 | SH-4 | PowerVR2 + GD-ROM |
+| Game Boy... Advance → Nintendo 3DS | 2011 | ARM11 dual-core | OS, 3D, firmware |
+| PSP | 2004 | MIPS R4000 | GE + firmware Sony |
+| GameCube / Wii | 2001/06 | PowerPC Gekko/Broadway | GPU ATi + IOS |
+| PlayStation 2 | 2000 | MIPS Emotion Engine | VU + GS: il boss finale |
+| Xbox / Xbox 360 | 2001/05 | x86 / PPC | firmware e GPU proprietarie |
+| Switch (homebrew/software) | 2017 | ARM Cortex-A57 | fattibile solo come reimplementazione software |
 
 ## Schermo: specifiche di output
 
@@ -91,6 +129,16 @@ specifiche che `emu_core::Frame` e il front-end dovranno rispettare.
       maturi), il video segue
 - [ ] **Pixel aspect per console** nel formato del `Frame` (campo da aggiungere
       a `emu-core` quando arriva il primo front-end che lo usa)
+
+## Il patto di fondo
+
+1. **Ogni console della lista riceve almeno la base L0** — nessuna eccezione.
+2. L'ordine con cui si sale di livello lo decide sempre la roadmap, una
+   console alla volta, a strati piccoli.
+3. Il livello minimo per dire "supportata" resta L2; tutto ciò che è sotto
+   si chiama onestamente base o segnaposto.
+4. I sogni 3D non guastano se arrivano tardi: il progetto è fatto per
+   durare e per essere ripreso da chiunque, in qualsiasi punto.
 
 ## Criterio di accettazione "giocabile" (L2)
 
