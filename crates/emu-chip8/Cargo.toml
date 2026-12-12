@@ -1,0 +1,9 @@
+[package]
+name = "emu-chip8"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CHIP-8 module for multyemu (complete reference implementation)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }

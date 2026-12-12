@@ -1,0 +1,9 @@
+[package]
+name = "emu-sms"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sega Master System / Game Gear module for multyemu (base: ROM header, Z80 registers)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }

@@ -1,0 +1,9 @@
+[package]
+name = "emu-gb"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Game Boy / Game Boy Color module for multyemu (base: header, MBC detection, SM83 registers)"
+
+[dependencies]
+emu-core = { path = "../emu-core" }
