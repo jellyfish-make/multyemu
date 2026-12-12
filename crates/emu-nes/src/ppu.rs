@@ -464,6 +464,8 @@ mod tests {
             chr: vec![0; 8192],
             mirroring: Mirroring::Horizontal,
             mapper: Mapper::Nrom,
+            prg_bank: 0,
+            chr_bank: 0,
         }
     }
 

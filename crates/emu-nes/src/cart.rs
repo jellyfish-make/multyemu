@@ -13,12 +13,16 @@ pub enum Mirroring {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mapper {
     Nrom,
+    Uxrom,
+    Cnrom,
 }
 
 impl Mapper {
     pub fn from_id(id: u16) -> Result<Self, CartError> {
         match id {
             0 => Ok(Mapper::Nrom),
+            2 => Ok(Mapper::Uxrom),
+            3 => Ok(Mapper::Cnrom),
             _ => Err(CartError::UnsupportedMapper(id)),
         }
     }
@@ -50,6 +54,10 @@ pub struct Cartridge {
     pub chr: Vec<u8>,
     pub mirroring: Mirroring,
     pub mapper: Mapper,
+    /// UxROM: selectable 16KB bank at $8000-$BFFF.
+    pub prg_bank: u8,
+    /// Cnrom: selectable 8KB CHR bank.
+    pub chr_bank: u8,
 }
 
 impl Cartridge {
@@ -93,31 +101,55 @@ impl Cartridge {
             chr: rom[chr_start..chr_start + chr_len].to_vec(),
             mirroring,
             mapper,
+            prg_bank: 0,
+            chr_bank: 0,
         })
     }
 
     /// CPU read from the cartridge ($4020-$FFFF range).
     pub fn read_cpu(&self, addr: u16) -> u8 {
+        if addr < 0x8000 {
+            return 0;
+        }
         match self.mapper {
-            Mapper::Nrom => {
-                if addr < 0x8000 {
-                    0
-                } else if self.prg.len() == 16 * 1024 {
-                    // 16KB NROM is mirrored at $8000-$BFFF and $C000-$FFFF.
-                    self.prg[((addr - 0x8000) as usize) % self.prg.len()]
+            Mapper::Nrom | Mapper::Cnrom => {
+                self.prg[(addr - 0x8000) as usize % self.prg.len()]
+            }
+            Mapper::Uxrom => {
+                let banks = self.prg.len() / 0x4000;
+                if addr < 0xC000 {
+                    let bank = (self.prg_bank as usize) % banks;
+                    self.prg[bank * 0x4000 + (addr - 0x8000) as usize]
                 } else {
-                    self.prg[(addr - 0x8000) as usize % self.prg.len()]
+                    // Fixed last bank at $C000-$FFFF.
+                    self.prg[(banks - 1) * 0x4000 + (addr - 0xC000) as usize]
                 }
             }
         }
     }
 
-    /// Writes never reach NROM PRG ROM.
-    pub fn write_cpu(&mut self, _addr: u16, _val: u8) {}
+    /// Mapper bank registers live in the $8000-$FFFF write range.
+    pub fn write_cpu(&mut self, addr: u16, val: u8) {
+        if addr < 0x8000 {
+            return;
+        }
+        match self.mapper {
+            Mapper::Uxrom => self.prg_bank = val & 0x0F,
+            Mapper::Cnrom => self.chr_bank = val & 0x03,
+            Mapper::Nrom => {}
+        }
+    }
 
-    /// PPU read from CHR ROM ($0000-$1FFF).
+    /// PPU read from CHR ROM ($0000-$1FFF), banked on Cnrom.
     pub fn read_chr(&self, addr: u16) -> u8 {
-        self.chr[(addr as usize) & 0x1FFF]
+        match self.mapper {
+            Mapper::Cnrom => {
+                let banks = self.chr.len() / 0x2000;
+                let bank = (self.chr_bank as usize) % banks;
+                self.chr[bank * 0x2000 + (addr & 0x1FFF) as usize]
+            }
+            _ => self.chr[(addr as usize) & 0x1FFF],
+        }
     }
 
     pub fn write_chr(&mut self, _addr: u16, _val: u8) {}
@@ -175,5 +207,46 @@ mod tests {
             Cartridge::from_ines(&rom),
             Err(CartError::UnsupportedMapper(1))
         ));
+    }
+
+    fn uxrom() -> Cartridge {
+        // 4 PRG banks of 16KB, each filled with its own index.
+        let mut rom = ines(4, 1, 0x01);
+        rom[6] = (rom[6] & 0x0F) | 0x20; // mapper 2, vertical mirroring
+        let mut cart = Cartridge::from_ines(&rom).unwrap();
+        for bank in 0..4usize {
+            for i in 0..0x4000 {
+                cart.prg[bank * 0x4000 + i] = bank as u8;
+            }
+        }
+        cart
+    }
+
+    #[test]
+    fn uxrom_switches_banks_and_fixes_last() {
+        let mut cart = uxrom();
+        assert_eq!(cart.read_cpu(0x8000), 0);
+        assert_eq!(cart.read_cpu(0xC000), 3);
+        cart.write_cpu(0x8000, 1);
+        assert_eq!(cart.read_cpu(0x8000), 1);
+        assert_eq!(cart.read_cpu(0xBFFF), 1);
+        assert_eq!(cart.read_cpu(0xC000), 3);
+        cart.write_cpu(0x8000, 2);
+        assert_eq!(cart.read_cpu(0x8000), 2);
+    }
+
+    #[test]
+    fn cnrom_switches_chr() {
+        let mut rom = ines(1, 2, 0x00);
+        rom[6] = (rom[6] & 0x0F) | 0x30; // mapper 3
+        let mut cart = Cartridge::from_ines(&rom).unwrap();
+        for i in 0..0x2000 {
+            cart.chr[i] = 0x11;
+            cart.chr[0x2000 + i] = 0x22;
+        }
+        assert_eq!(cart.read_chr(0x0000), 0x11);
+        cart.write_cpu(0x8000, 1);
+        assert_eq!(cart.read_chr(0x0000), 0x22);
+        assert_eq!(cart.read_chr(0x1FFF), 0x22);
     }
 }
