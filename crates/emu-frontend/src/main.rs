@@ -83,6 +83,11 @@ impl App {
     /// Player 0: standard console layout. Player 1: extra keys used by
     /// CHIP-8 (rows 3-4 of its keypad).
     fn rebuild_pads(&mut self, key: PhysicalKey, down: bool) {
+        // On CHIP-8 the arrows reach the classic 2/4/6/8 cross used by
+        // BRIX, Matopeli and friends; on every other console they are the
+        // player-1 d-pad. The 4x4 grid (1234/QWER/ASDF/ZXCV) still covers
+        // all 16 CHIP-8 keys.
+        let chip8 = self.emu.name() == "CHIP-8";
         match key {
             PhysicalKey::Code(KeyCode::KeyZ) => {
                 self.pads[0].a = down;
@@ -96,10 +101,34 @@ impl App {
                 self.pads[0].select = down
             }
             PhysicalKey::Code(KeyCode::Enter) => self.pads[0].start = down,
-            PhysicalKey::Code(KeyCode::ArrowUp) => self.pads[0].up = down,
-            PhysicalKey::Code(KeyCode::ArrowDown) => self.pads[0].down = down,
-            PhysicalKey::Code(KeyCode::ArrowLeft) => self.pads[0].left = down,
-            PhysicalKey::Code(KeyCode::ArrowRight) => self.pads[0].right = down,
+            PhysicalKey::Code(KeyCode::ArrowUp) => {
+                if chip8 {
+                    self.pads[0].b = down; // CHIP-8 key 2
+                } else {
+                    self.pads[0].up = down;
+                }
+            }
+            PhysicalKey::Code(KeyCode::ArrowDown) => {
+                if chip8 {
+                    self.pads[1].b = down; // CHIP-8 key 8
+                } else {
+                    self.pads[0].down = down;
+                }
+            }
+            PhysicalKey::Code(KeyCode::ArrowLeft) => {
+                if chip8 {
+                    self.pads[0].up = down; // CHIP-8 key 4
+                } else {
+                    self.pads[0].left = down;
+                }
+            }
+            PhysicalKey::Code(KeyCode::ArrowRight) => {
+                if chip8 {
+                    self.pads[0].left = down; // CHIP-8 key 6
+                } else {
+                    self.pads[0].right = down;
+                }
+            }
 
             PhysicalKey::Code(KeyCode::Digit1) => self.pads[0].a = down,
             PhysicalKey::Code(KeyCode::Digit2) => self.pads[0].b = down,

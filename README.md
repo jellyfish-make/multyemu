@@ -62,8 +62,9 @@ cargo run --release -p emu-frontend -- /percorso/rom.md    # Mega Drive (segnapo
 cargo run --release -p emu-frontend -- /percorso/rom.gdi   # Dreamcast (base)
 ```
 
-CHIP-8 usa la tastiera, due giocatori: 1234 (pulsanti) e QWER (direzioni)
-per il giocatore 1, ASDF (pulsanti) e Z/X/C/V (direzioni) per il giocatore 2.
+CHIP-8 usa la tastiera: la **griglia completa a 16 tasti** è
+1234 / QWER / ASDF / ZXCV (giocatori 1 e 2), e le **frecce** raggiungono
+direttamente la croce classica 2/4/6/8 usata da BRIX, Matopeli e simili.
 
 Durante il gioco: **ESC** esce, **F5** fa il reset. Il titolo della finestra
 mostra console e ROM; se un core arriva alla prima istruzione che non sa
