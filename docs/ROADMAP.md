@@ -22,11 +22,12 @@ più avanti nella sua scalata verso L2.
 ### NES — il modulo più avanzato
 - ✅ Parser iNES, mapper 0 (NROM 16/32KB), mirroring H/V
 - ✅ Mapper 2 (UxROM) e 3 (CNROM) con bank switching
+- ✅ Mapper 1 (MMC1): caricamento seriale a 5 bit, PRG 32KB / 16KB con banco fisso, CHR 8KB/4KB, mirroring da registro
 - ✅ CPU 6502 completa (opcode ufficiali, cicli con penalità)
 - ✅ PPU: scroll loopy, background + sprite, sprite-0 hit, vblank/NMI, OAM DMA
 - ✅ Controller standard, APU segnaposto
-- ⬜ Prossimi strati: mapper 1 (MMC1) → APU (2 onde quadre, triangolo, noise,
-  DMC) → timing PPU dot-by-dot (raster mid-scanline)
+- ⬜ Prossimi strati: APU (2 onde quadre, triangolo, noise, DMC) →
+  timing PPU dot-by-dot (raster mid-scanline)
 - 📚 Riferimenti: [NESdev Wiki](https://www.nesdev.org/wiki/NES_reference_guide)
 
 ### GBA — base
@@ -44,6 +45,9 @@ più avanti nella sua scalata verso L2.
 - ✅ Display 64×32, keypad a 2 giocatori (mappato sulla tastiera nel front-end)
 - ✅ Quirk originali COSMAC: sprite che riavvolgono ai bordi, shift 8XY6/8XYE da VY, FX55/FX65 avanzano I; CPU ferma segnalata via `halted()`
 - ✅ 17 test; è l'esempio end-to-end da copiare per i nuovi moduli
+- ⬜ Problemi noti (modulo in pausa): glitch residui segnalati dal collaudo su
+  BRIX e Matopeli; diagnosi pianificata con la suite di test Timendus quando
+  si tornerà sul modulo
 - 📚 Riferimenti: [Cowgod's Chip-8 Reference](http://devernay.free.fr/hackman/c8.html)
 
 ### Game Boy / Color — base L0

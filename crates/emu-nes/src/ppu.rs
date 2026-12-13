@@ -466,6 +466,11 @@ mod tests {
             mapper: Mapper::Nrom,
             prg_bank: 0,
             chr_bank: 0,
+            chr_bank_1: 0,
+            prg_mode: 3,
+            chr_mode: 0,
+            mmc1_latch: 0,
+            mmc1_count: 0,
         }
     }
 
