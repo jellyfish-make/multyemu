@@ -32,7 +32,7 @@ PR singola.
 | GBA | 2001 | ARM7TDMI @ 16,78 MHz | L1 (header + istruzioni dati/memoria con registro e shift) | **L3** |
 | SNES | 1990 | 65816 @ 3,58 MHz | L1 (65816 avviato in modalità emulazione) | **L3** |
 | Mega Drive / Genesis | 1988 | 68000 @ 7,6 MHz | L0 | **L3** |
-| CHIP-8 | 1977 | VM interpretata | **L2 — completa e giocabile** (modulo di riferimento) | L2 ✅ |
+| CHIP-8 | 1977 | VM interpretata | **L2 — completa e giocabile** (modulo di riferimento) | L2 [fatto] |
 | Game Boy / Color | 1989/98 | SM83 @ 4/8 MHz | L0 (header + MBC + stub SM83) | **L3** |
 | Atari 2600 | 1977 | 6507 @ 1,19 MHz | L0 (bank switching + stub TIA/RIOT) | **L3** |
 | Master System / Game Gear | 1985/90 | Z80 @ 3,58 MHz | L0 (header + stub Z80) | **L3** |
@@ -83,7 +83,7 @@ promessa, e nessuna guasterà se arriva tardi.
 | Nintendo 64 | 1996 | MIPS R4300 | RDP microcode per gioco |
 | PlayStation 1 | 1994 | MIPS R3000A | GTE + CD-ROM; ampiamente documentata |
 | Sega Saturn | 1994 | 2× SH-2 + SCU | dual-CPU notoriamente difficile |
-| Dreamcast | 1998 | SH-4 | PowerVR2 + GD-ROM — **prime istruzioni SH-4 già presenti**: il modulo preferito del fondatore 😄 |
+| Dreamcast | 1998 | SH-4 | PowerVR2 + GD-ROM — **prime istruzioni SH-4 già presenti** |
 | Game Boy... Advance → Nintendo 3DS | 2011 | ARM11 dual-core | OS, 3D, firmware |
 | PSP | 2004 | MIPS R4000 | GE + firmware Sony |
 | GameCube / Wii | 2001/06 | PowerPC Gekko/Broadway | GPU ATi + IOS |

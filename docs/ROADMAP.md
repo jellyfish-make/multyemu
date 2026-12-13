@@ -20,105 +20,105 @@ più avanti nella sua scalata verso L2.
 ## Stato per console
 
 ### NES — il modulo più avanzato
-- ✅ Parser iNES, mapper 0 (NROM 16/32KB), mirroring H/V
-- ✅ Mapper 2 (UxROM) e 3 (CNROM) con bank switching
-- ✅ Mapper 1 (MMC1): caricamento seriale a 5 bit, PRG 32KB / 16KB con banco fisso, CHR 8KB/4KB, mirroring da registro
-- ✅ CPU 6502 completa (opcode ufficiali, cicli con penalità)
-- ✅ PPU: scroll loopy, background + sprite, sprite-0 hit, vblank/NMI, OAM DMA
-- ✅ Controller standard, APU segnaposto
-- ⬜ Prossimi strati: APU (2 onde quadre, triangolo, noise, DMC) →
+- Completato: Parser iNES, mapper 0 (NROM 16/32KB), mirroring H/V
+- Completato: Mapper 2 (UxROM) e 3 (CNROM) con bank switching
+- Completato: Mapper 1 (MMC1): caricamento seriale a 5 bit, PRG 32KB / 16KB con banco fisso, CHR 8KB/4KB, mirroring da registro
+- Completato: CPU 6502 completa (opcode ufficiali, cicli con penalità)
+- Completato: PPU: scroll loopy, background + sprite, sprite-0 hit, vblank/NMI, OAM DMA
+- Completato: Controller standard, APU segnaposto
+- Prossimi strati: APU (2 onde quadre, triangolo, noise, DMC) →
   timing PPU dot-by-dot (raster mid-scanline)
-- 📚 Riferimenti: [NESdev Wiki](https://www.nesdev.org/wiki/NES_reference_guide)
+- Riferimenti: [NESdev Wiki](https://www.nesdev.org/wiki/NES_reference_guide)
 
 ### GBA — base
-- ✅ Header cartuccia con checksum, memoria (EWRAM/IWRAM/VRAM), bus ROM
-- ✅ ARM7TDMI: branch (B/BL), istruzioni dati con immediato e con registro
+- Completato: Header cartuccia con checksum, memoria (EWRAM/IWRAM/VRAM), bus ROM
+- Completato: ARM7TDMI: branch (B/BL), istruzioni dati con immediato e con registro
   shiftato (LSL/LSR/ASR/ROR/RRX, flag incluse), LDR/STR/LDRB/STRB a offset
   immediato e a registro; si ferma sul primo opcode non implementato
-- ⬜ Prossimi strati: moltiplicazioni e halfword transfer → LDM/STM →
+- Prossimi strati: moltiplicazioni e halfword transfer → LDM/STM →
   Thumb → BIOS boot → PPU (modalità 0-2) → APU → timer/DMA/IRQ
-- 📚 Riferimenti: [GBATEK](https://problemkaputt.de/gbatek.htm),
+- Riferimenti: [GBATEK](https://problemkaputt.de/gbatek.htm),
   [Tonc](https://www.coranac.com/tonc/text/toc.htm)
 
 ### CHIP-8 — completa, modulo di riferimento
-- ✅ Tutti gli opcode, timer audio/ritardo, beep
-- ✅ Display 64×32, keypad a 2 giocatori (mappato sulla tastiera nel front-end)
-- ✅ Quirk originali COSMAC: sprite che riavvolgono ai bordi, shift 8XY6/8XYE da VY, FX55/FX65 avanzano I; CPU ferma segnalata via `halted()`
-- ✅ 17 test; è l'esempio end-to-end da copiare per i nuovi moduli
-- ⬜ Problemi noti (modulo in pausa): glitch residui segnalati dal collaudo su
+- Completato: Tutti gli opcode, timer audio/ritardo, beep
+- Completato: Display 64×32, keypad a 2 giocatori (mappato sulla tastiera nel front-end)
+- Completato: Quirk originali COSMAC: sprite che riavvolgono ai bordi, shift 8XY6/8XYE da VY, FX55/FX65 avanzano I; CPU ferma segnalata via `halted()`
+- Completato: 17 test; è l'esempio end-to-end da copiare per i nuovi moduli
+- Prossimi strati: Problemi noti (modulo in pausa): glitch residui segnalati dal collaudo su
   BRIX e Matopeli; diagnosi pianificata con la suite di test Timendus quando
   si tornerà sul modulo
-- 📚 Riferimenti: [Cowgod's Chip-8 Reference](http://devernay.free.fr/hackman/c8.html)
+- Riferimenti: [Cowgod's Chip-8 Reference](http://devernay.free.fr/hackman/c8.html)
 
 ### Game Boy / Color — base L0
-- ✅ Parser header (logo Nintendo, checksum, titolo), rilevamento MBC
-- ✅ SM83: registri + istruzioni di avvio; si ferma sul primo opcode non gestito
-- ⬜ Prossimi strati: core SM83 completo → PPU (BG + window + sprite) →
+- Completato: Parser header (logo Nintendo, checksum, titolo), rilevamento MBC
+- Completato: SM83: registri + istruzioni di avvio; si ferma sul primo opcode non gestito
+- Prossimi strati: core SM83 completo → PPU (BG + window + sprite) →
   MBC1/2/3/5 attive → timer/APU → CGB (doppia velocità, palette)
-- 📚 Riferimenti: [Pan Docs](https://gbdev.io/pandocs/)
+- Riferimenti: [Pan Docs](https://gbdev.io/pandocs/)
 
 ### Atari 2600 — base L0
-- ✅ Rilevamento schema di bank switching (2K/4K/F8/F6/F4)
-- ✅ Struttura TIA + RIOT (RAM 128 byte); si ferma sul primo opcode non gestito
-- ⬜ Prossimi strati: 6507 (quasi un 6502: riutilizzo) → TIA reale (WSYNC,
+- Completato: Rilevamento schema di bank switching (2K/4K/F8/F6/F4)
+- Completato: Struttura TIA + RIOT (RAM 128 byte); si ferma sul primo opcode non gestito
+- Prossimi strati: 6507 (quasi un 6502: riutilizzo) → TIA reale (WSYNC,
   HMOVE, collisioni, sprite) → audio → profili per gioco (sticky)
-- 📚 Riferimenti: [Stella Programmer's Guide](https://problemkaputt.de/2600.htm)
+- Riferimenti: [Stella Programmer's Guide](https://problemkaputt.de/2600.htm)
 
 ### Master System / Game Gear — base L0
-- ✅ Header TMR SEGA (con/eccezioni), rilevamento regionale, GameGear 160×144
-- ✅ Z80: registri + struttura; si ferma sul primo opcode non gestito
-- ⬜ Prossimi strati: core Z80 completo → VDP (modalità 4) → PSG SN76489 →
+- Completato: Header TMR SEGA (con/eccezioni), rilevamento regionale, GameGear 160×144
+- Completato: Z80: registri + struttura; si ferma sul primo opcode non gestito
+- Prossimi strati: core Z80 completo → VDP (modalità 4) → PSG SN76489 →
   porte controller, paletta GG
-- 📚 Riferimenti: [SMS Power! docs](https://www.smspower.org/Development/Docs)
+- Riferimenti: [SMS Power! docs](https://www.smspower.org/Development/Docs)
 
 ### PC Engine / TurboGrafx-16 — base L0
-- ✅ Rilevamento HuCard (titolo ASCII a $0036)
-- ✅ Registro HuC6280 (derivato 6502: molto si impara dal modulo NES) con MPR
-- ⬜ Prossimi strati: core HuC6280 → VDC/VCE (BG + sprite) → PSG → timer →
+- Completato: Rilevamento HuCard (titolo ASCII a $0036)
+- Completato: Registro HuC6280 (derivato 6502: molto si impara dal modulo NES) con MPR
+- Prossimi strati: core HuC6280 → VDC/VCE (BG + sprite) → PSG → timer →
   CD-ROM² add-on (Super CD, Arcade Card)
-- 📚 Riferimenti: [PCE Documentation (David Michel)](https://www.zeograd.com/genesis.php),
+- Riferimenti: [PCE Documentation (David Michel)](https://www.zeograd.com/genesis.php),
   [Turboblog / mednafen docs](https://mednafen.github.io/documentation/)
 
 ### Atari 7800 — base L0
-- ✅ Header "ATARI7800" (titolo, tipo cartuccia), ROM headerless accettata
-- ✅ Registro Sally (6502C) + stub MARIA e RIOT (RAM 4 KB)
-- ⬜ Prossimi strati: core 6502 riusato da emu-nes → MARIA (display list,
+- Completato: Header "ATARI7800" (titolo, tipo cartuccia), ROM headerless accettata
+- Completato: Registro Sally (6502C) + stub MARIA e RIOT (RAM 4 KB)
+- Prossimi strati: core 6502 riusato da emu-nes → MARIA (display list,
   DMA sprite) → audio TIA → profili per gioco
-- 📚 Riferimenti: [7800 Software Guide (GCC)](https://atariage.com/7800/archives/7800_soft.html),
+- Riferimenti: [7800 Software Guide (GCC)](https://atariage.com/7800/archives/7800_soft.html),
   [A7800/MAME docs](https://docs.mamedev.org/)
 
 ### Neo Geo Pocket / Color — base L0
-- ✅ Header SNK (licenza a $0024, titolo a $0040), un solo core per NGP e NGPC
-- ✅ Registro TLCS-900H (viste 8/16/32 bit)
-- ⬜ Prossimi strati: core TLCS-900H → VDC (160×152) → Z80 audio → paletta
+- Completato: Header SNK (licenza a $0024, titolo a $0040), un solo core per NGP e NGPC
+- Completato: Registro TLCS-900H (viste 8/16/32 bit)
+- Prossimi strati: core TLCS-900H → VDC (160×152) → Z80 audio → paletta
   NGPC → controller a "palla" analogica
-- 📚 Riferimenti: [NGP docs (flavor)](https://www.ngpcdev.com/),
+- Riferimenti: [NGP docs (flavor)](https://www.ngpcdev.com/),
   [MAME neopop source](https://github.com/mamedev/mame)
 
 ### SNES — base
-- ✅ Rilevamento LoROM/HiROM con verifica checksum, registro titolo
-- ✅ 65816: subset in modalità emulazione (LDA/STA immediato/pagina-zero/
+- Completato: Rilevamento LoROM/HiROM con verifica checksum, registro titolo
+- Completato: 65816: subset in modalità emulazione (LDA/STA immediato/pagina-zero/
   assoluto, INX/DEX, JMP, BRA) con flag N/Z; si ferma sul primo opcode non gestito
-- ⬜ Prossimi strati: più addressing 65816 → switch nativo (CLC/XCE) →
+- Prossimi strati: più addressing 65816 → switch nativo (CLC/XCE) →
   registri 16-bit → PPU BG modes 0-2 → sprite → APU/DSP (S-SMP) → DMA
-- 📚 Riferimenti: [SNESdev Wiki](https://snes.nesdev.org/),
+- Riferimenti: [SNESdev Wiki](https://snes.nesdev.org/),
   [Fullsnes](https://problemkaputt.de/fullsnes.htm)
 
 ### Mega Drive / Genesis — segnaposto strutturato
-- ✅ Header ROM SEGA (nomi, regione, checksum), vettori 68000 (SSP/PC)
-- ✅ Registro MC68000 (solo modello)
-- ⬜ Prossimi strati: core 68000 (opcode base: move, add/sub, bcc, lea) →
+- Completato: Header ROM SEGA (nomi, regione, checksum), vettori 68000 (SSP/PC)
+- Completato: Registro MC68000 (solo modello)
+- Prossimi strati: core 68000 (opcode base: move, add/sub, bcc, lea) →
   VDP (modalità H32/H40, layer A/B) → PSG + YM2612 → porte controller
-- 📚 Riferimenti: [MD docs su Sega Retro](https://segaretro.org/),
+- Riferimenti: [MD docs su Sega Retro](https://segaretro.org/),
   [SGDK docs](https://github.com/Stephane-D/SGDK)
 
 ### Dreamcast — base L0 (la preferita del fondatore)
-- ✅ Header IP.BIN (magic, regioni, prodotto, boot file, titolo, maker)
-- ✅ SH-4: registro + entry point $8C008000 + prime istruzioni (MOV #imm,
+- Completato: Header IP.BIN (magic, regioni, prodotto, boot file, titolo, maker)
+- Completato: SH-4: registro + entry point $8C008000 + prime istruzioni (MOV #imm,
   ADD reg/imm, MOV.L store/load); si ferma sulla prima istruzione non gestita
-- ⬜ Prossimi strati: immagini disco (GDI/CDI/CHD, de-scrambling) → SH-4
+- Prossimi strati: immagini disco (GDI/CDI/CHD, de-scrambling) → SH-4
   (branch + delay slot) → AICA (audio) → PowerVR2 (TA + tile renderer)
-- 📚 Riferimenti: [Dreamcast programming (Marcus Comstedt)](https://mc.pp.se/dc/),
+- Riferimenti: [Dreamcast programming (Marcus Comstedt)](https://mc.pp.se/dc/),
   [yabause/kronos docs](https://github.com/Yabause/yabause)
 
 ### Prossime candidate (in ordine di sforzo crescente)
