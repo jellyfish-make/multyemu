@@ -85,4 +85,4 @@ ancora eseguire, la finestra lo dice esplicitamente (`[CPU ferma]`).
 | Neo Geo Pocket / Color | base: header SNK + TLCS-900H |
 | SNES | base: LoROM/HiROM + 65816 avviato |
 | Mega Drive | segnaposto strutturato |
-| Dreamcast | base: IP.BIN + prime istruzioni SH-4 (preferita del fondatore 😄) |
+| Dreamcast | base: IP.BIN + prime istruzioni SH-4 (preferita del fondatore) |
