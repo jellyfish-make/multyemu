@@ -65,6 +65,10 @@ cargo run --release -p emu-frontend -- /percorso/rom.gdi   # Dreamcast (base)
 CHIP-8 usa la tastiera, due giocatori: 1234 (pulsanti) e QWER (direzioni)
 per il giocatore 1, ASDF (pulsanti) e Z/X/C/V (direzioni) per il giocatore 2.
 
+Durante il gioco: **ESC** esce, **F5** fa il reset. Il titolo della finestra
+mostra console e ROM; se un core arriva alla prima istruzione che non sa
+ancora eseguire, la finestra lo dice esplicitamente (`[CPU ferma]`).
+
 ## Tabella di compatibilità
 
 | Console | Stato |

@@ -7,6 +7,16 @@ Una base lasciata a metà deve sempre compilare, avere test verdi e dire
 esattamente dove si è fermata (i metodi `Step::Unimplemented` fermano
 l'emulazione sul primo opcode non ancora gestito: è il punto di ripartenza).
 
+## Congelamento dei core (da 0.1.1)
+
+Con la 0.1.1 **la lista dei moduli e il perimetro dei core sono congelati**:
+non si aggiungono console né gruppi di istruzioni per una versione, se non
+nei successivi strati pianificati qui sotto. Le prossime release lavorano su
+**compatibilità** (avvicinare ogni core al punto in cui qualcosa gira) e
+sull'**app** (front-end: timing, input, presentazione, feed-back del fermo
+CPU). I gruppi di istruzioni nuovi tornano in primo piano quando un core è
+più avanti nella sua scalata verso L2.
+
 ## Stato per console
 
 ### NES — il modulo più avanzato
