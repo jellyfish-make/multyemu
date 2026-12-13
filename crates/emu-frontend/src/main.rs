@@ -29,6 +29,8 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowId};
 
+mod hud;
+
 const SCALE: f64 = 3.0;
 
 fn build_emulator(path: &str) -> Result<Box<dyn Emulator>, String> {
@@ -77,6 +79,7 @@ struct App {
     pads: [InputState; 2],
     last_frame: Instant,
     halt_shown: bool,
+    show_hud: bool,
 }
 
 impl App {
@@ -187,6 +190,9 @@ impl ApplicationHandler for App {
                         winit::keyboard::Key::Named(winit::keyboard::NamedKey::F5) => {
                             self.emu.reset()
                         }
+                        winit::keyboard::Key::Named(winit::keyboard::NamedKey::F1) => {
+                            self.show_hud = !self.show_hud
+                        }
                         _ => {}
                     }
                 }
@@ -222,6 +228,17 @@ impl ApplicationHandler for App {
                     pixels
                         .frame_mut()
                         .copy_from_slice(&self.emu.frame().pixels);
+                    let f = self.emu.frame();
+                    if self.show_hud {
+                        hud::draw(
+                            pixels.frame_mut(),
+                            f.width,
+                            f.height,
+                            &self.pads,
+                            self.emu.name() == "CHIP-8",
+                            self.emu.halted(),
+                        );
+                    }
                     if let Err(e) = pixels.render() {
                         log::error!("render failed: {e}");
                         event_loop.exit();
@@ -275,6 +292,7 @@ fn main() {
         pads: [InputState::default(); 2],
         last_frame: Instant::now(),
         halt_shown: false,
+        show_hud: true,
     };
     if let Err(e) = event_loop.run_app(&mut app) {
         eprintln!("error: {e}");

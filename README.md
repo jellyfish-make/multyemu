@@ -70,6 +70,21 @@ Durante il gioco: **ESC** esce, **F5** fa il reset. Il titolo della finestra
 mostra console e ROM; se un core arriva alla prima istruzione che non sa
 ancora eseguire, la finestra lo dice esplicitamente (`[CPU ferma]`).
 
+## HUD di debug
+
+L'app disegna in sovrimpressione, nell'angolo in basso a sinistra dello
+schermo, un piccolo pannello di debug (disattivabile con **F1**):
+
+- **CHIP-8**: una griglia 4x4 con i 16 tasti del keypad reale, disposti come
+  `1 2 3 C / 4 5 6 D / 7 8 9 E / A 0 B F`. Un tasto si illumina quando il
+  core lo riceve: se premi una freccia o un tasto e il tasto giusto non si
+  accende, il problema è nell'input; se si accende ma il gioco va storto,
+  il problema è nel core (quirk o timing).
+- **Altre console**: due mini gamepad (giocatore 1 e 2) con croce direzionale
+  e i tasti A/B sopra, select/start sotto.
+- **CPU ferma**: quando un core si arresta, un bordo rosso appare attorno
+  allo schermo (oltre alla scritta nel titolo).
+
 ## Tabella di compatibilità
 
 | Console | Stato |
