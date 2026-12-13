@@ -4,7 +4,9 @@
 //! loads the ROM and emulates one frame per redraw.
 
 use std::env;
+use std::path::Path;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use emu_core::{Emulator, InputState};
 use emu_gba::Gba;
@@ -64,11 +66,17 @@ fn load_box<E: Emulator + 'static>(
     Ok(Box::new(emu))
 }
 
+/// Target frame time: 60 Hz for every module, PAL timing comes later.
+const FRAME_TIME: Duration = Duration::from_micros(16_667);
+
 struct App {
     emu: Box<dyn Emulator>,
+    rom_name: String,
     window: Option<Arc<Window>>,
     pixels: Option<Pixels<'static>>,
     pads: [InputState; 2],
+    last_frame: Instant,
+    halt_shown: bool,
 }
 
 impl App {
@@ -117,7 +125,7 @@ impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         let (w, h) = (self.emu.frame().width, self.emu.frame().height);
         let attrs = Window::default_attributes()
-            .with_title(format!("multyemu - {}", self.emu.name()))
+            .with_title(format!("multyemu - {} - {}", self.emu.name(), self.rom_name))
             .with_inner_size(LogicalSize::new(w as f64 * SCALE, h as f64 * SCALE))
             .with_resizable(true);
         let window = Arc::new(event_loop.create_window(attrs).expect("create window"));
@@ -163,7 +171,24 @@ impl ApplicationHandler for App {
                 }
             }
             WindowEvent::RedrawRequested => {
-                self.emu.run_frame();
+                // Frame pacing: run the emulation only at the target rate,
+                // render whatever the last frame produced.
+                let now = Instant::now();
+                let ran = now.duration_since(self.last_frame) >= FRAME_TIME;
+                if ran {
+                    self.last_frame = now;
+                    self.emu.run_frame();
+                    if self.emu.halted() && !self.halt_shown {
+                        self.halt_shown = true;
+                        if let Some(window) = &self.window {
+                            window.set_title(&format!(
+                                "multyemu - {} - {} [CPU ferma: istruzione non implementata]",
+                                self.emu.name(),
+                                self.rom_name
+                            ));
+                        }
+                    }
+                }
                 if let Some(pixels) = &mut self.pixels {
                     pixels
                         .frame_mut()
@@ -174,9 +199,9 @@ impl ApplicationHandler for App {
                         return;
                     }
                 }
-                if let Some(window) = &self.window {
-                    window.request_redraw();
-                }
+                event_loop.set_control_flow(ControlFlow::WaitUntil(
+                    Instant::now() + FRAME_TIME,
+                ));
             }
             _ => {}
         }
@@ -194,7 +219,7 @@ fn main() {
 
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: multyemu <rom> (supported: .nes .gba .sfc/.smc .md/.gen/.smd)");
+        eprintln!("usage: multyemu <rom> (supported: .nes .gba .sfc/.smc .md/.gen/.smd .dc/.gdi .gb/.gbc .sms .gg .a26 .ch8 .pce .a78 .ngp/.ngc)");
         std::process::exit(2);
     }
 
@@ -207,12 +232,20 @@ fn main() {
     };
 
     let event_loop = EventLoop::new().expect("event loop");
-    event_loop.set_control_flow(ControlFlow::Poll);
+    event_loop.set_control_flow(ControlFlow::Wait);
+    let rom_name = Path::new(&args[1])
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(&args[1])
+        .to_string();
     let mut app = App {
         emu,
+        rom_name,
         window: None,
         pixels: None,
         pads: [InputState::default(); 2],
+        last_frame: Instant::now(),
+        halt_shown: false,
     };
     if let Err(e) = event_loop.run_app(&mut app) {
         eprintln!("error: {e}");
