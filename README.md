@@ -23,7 +23,7 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 
 I target (console e livelli di fedeltà) sono in [`docs/TARGETS.md`](docs/TARGETS.md);
 il piano di sviluppo console per console è in [`docs/ROADMAP.md`](docs/ROADMAP.md);
-la visione a lungo range (salva stati, TAS, netplay...) è in
+la visione a lungo termine (salvataggi di stato, TAS, netplay) è in
 [`docs/AMBITIONS.md`](docs/AMBITIONS.md).
 
 ## Aggiungere una nuova console
@@ -52,7 +52,7 @@ cargo run --release -p emu-frontend -- /percorso/rom.gb    # Game Boy (base)
 cargo run --release -p emu-frontend -- /percorso/rom.sms   # Master System (base)
 cargo run --release -p emu-frontend -- /percorso/rom.gg    # Game Gear (base)
 cargo run --release -p emu-frontend -- /percorso/rom.a26   # Atari 2600 (base)
-cargo run --release -p emu-frontend -- /percorso/rom.ch8   # CHIP-8 (giocabile!)
+cargo run --release -p emu-frontend -- /percorso/rom.ch8   # CHIP-8 (giocabile)
 cargo run --release -p emu-frontend -- /percorso/rom.pce   # PC Engine (base)
 cargo run --release -p emu-frontend -- /percorso/rom.a78   # Atari 7800 (base)
 cargo run --release -p emu-frontend -- /percorso/rom.ngp   # Neo Geo Pocket (base)
@@ -100,4 +100,4 @@ schermo, un piccolo pannello di debug (disattivabile con **F1**):
 | Neo Geo Pocket / Color | base: header SNK + TLCS-900H |
 | SNES | base: LoROM/HiROM + 65816 avviato |
 | Mega Drive | segnaposto strutturato |
-| Dreamcast | base: IP.BIN + prime istruzioni SH-4 (preferita del fondatore) |
+| Dreamcast | base: IP.BIN + prime istruzioni SH-4 |
