@@ -7,7 +7,7 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 ## Struttura
 
 - `crates/emu-core` — trait e tipi condivisi (framebuffer, input, interfaccia `Emulator`)
-- `crates/emu-nes` — Nintendo Entertainment System (mapper NROM/UxROM/CNROM)
+- `crates/emu-nes` — Nintendo Entertainment System (mapper NROM/MMC1/UxROM/CNROM)
 - `crates/emu-gba` — Game Boy Advance (base: header, memoria, ARM7TDMI con prime istruzioni)
 - `crates/emu-chip8` — CHIP-8, completa e giocabile (modulo di riferimento)
 - `crates/emu-gb` — Game Boy / Color (base: header, MBC, SM83 avviato)
@@ -90,7 +90,7 @@ schermo, un piccolo pannello di debug (disattivabile con **F1**):
 | Console | Stato |
 |---|---|
 | CHIP-8 | completa e giocabile (modulo di riferimento) |
-| NES (NROM/UxROM/CNROM) | base completa, in sviluppo attivo |
+| NES (NROM/MMC1/UxROM/CNROM) | base completa, in sviluppo attivo |
 | GBA | base: header + memoria + CPU avviata |
 | Game Boy / Color | base: header + MBC + SM83 |
 | Master System / Game Gear | base: header + Z80 |
