@@ -62,6 +62,11 @@ pub struct Chip8 {
 }
 
 impl Chip8 {
+    /// The 16-key keypad state, exposed for debug displays (HUD).
+    pub fn keypad(&self) -> &[bool; 16] {
+        &self.keys
+    }
+
     pub fn new() -> Self {
         let mut mem = [0u8; MEM];
         mem[0x50..0x50 + FONT.len()].copy_from_slice(&FONT);
