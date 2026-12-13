@@ -93,12 +93,18 @@ impl App {
         let chip8 = self.emu.name() == "CHIP-8";
         match key {
             PhysicalKey::Code(KeyCode::KeyZ) => {
-                self.pads[0].a = down;
-                self.pads[1].up = down; // CHIP-8 key A
+                if chip8 {
+                    self.pads[1].up = down; // CHIP-8 key A, solo quello
+                } else {
+                    self.pads[0].a = down;
+                }
             }
             PhysicalKey::Code(KeyCode::KeyX) => {
-                self.pads[0].b = down;
-                self.pads[1].down = down; // CHIP-8 key 0
+                if chip8 {
+                    self.pads[1].down = down; // CHIP-8 key 0, solo quello
+                } else {
+                    self.pads[0].b = down;
+                }
             }
             PhysicalKey::Code(KeyCode::ShiftLeft) | PhysicalKey::Code(KeyCode::ShiftRight) => {
                 self.pads[0].select = down
@@ -297,5 +303,75 @@ fn main() {
     if let Err(e) = event_loop.run_app(&mut app) {
         eprintln!("error: {e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use emu_core::Emulator;
+    use winit::keyboard::{KeyCode, PhysicalKey};
+
+    fn app(chip8: bool) -> App {
+        let emu: Box<dyn Emulator> = if chip8 {
+            Box::new(Chip8::new())
+        } else {
+            Box::new(Nes::new())
+        };
+        App {
+            emu,
+            rom_name: "test".into(),
+            window: None,
+            pixels: None,
+            pads: [InputState::default(); 2],
+            last_frame: Instant::now(),
+            halt_shown: false,
+            show_hud: true,
+        }
+    }
+
+    fn press(app: &mut App, code: KeyCode) {
+        app.rebuild_pads(PhysicalKey::Code(code), true);
+        app.emu.set_input(0, &app.pads[0]);
+        app.emu.set_input(1, &app.pads[1]);
+    }
+
+    #[test]
+    fn zx_light_exactly_one_chip8_key() {
+        let mut a = app(true);
+        press(&mut a, KeyCode::KeyZ);
+        let keys = hud::chip8_keypad(&a.pads);
+        assert!(keys[0xA]);
+        assert!(!keys[0x1]);
+        assert_eq!(keys.iter().filter(|&&k| k).count(), 1);
+
+        let mut a = app(true);
+        press(&mut a, KeyCode::KeyX);
+        let keys = hud::chip8_keypad(&a.pads);
+        assert!(keys[0x0]);
+        assert!(!keys[0x2]);
+        assert_eq!(keys.iter().filter(|&&k| k).count(), 1);
+    }
+
+    #[test]
+    fn zx_are_console_ab_elsewhere() {
+        let mut a = app(false);
+        press(&mut a, KeyCode::KeyZ);
+        assert!(a.pads[0].a);
+        assert!(!a.pads[1].up);
+
+        let mut a = app(false);
+        press(&mut a, KeyCode::KeyX);
+        assert!(a.pads[0].b);
+        assert!(!a.pads[1].down);
+    }
+
+    #[test]
+    fn arrows_reach_chip8_cross() {
+        let mut a = app(true);
+        press(&mut a, KeyCode::ArrowRight);
+        let keys = hud::chip8_keypad(&a.pads);
+        assert!(keys[0x6]);
+        assert_eq!(keys.iter().filter(|&&k| k).count(), 1);
     }
 }

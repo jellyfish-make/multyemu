@@ -42,7 +42,8 @@ più avanti nella sua scalata verso L2.
 ### CHIP-8 — completa, modulo di riferimento
 - Completato: Tutti gli opcode, timer audio/ritardo, beep
 - Completato: Display 64×32, keypad a 2 giocatori (mappato sulla tastiera nel front-end)
-- Completato: 13 test; è l'esempio end-to-end da copiare per i nuovi moduli
+- Completato: Quirk originali COSMAC: sprite che riavvolgono ai bordi, shift 8XY6/8XYE da VY, FX55/FX65 avanzano I; CPU ferma segnalata via `halted()`
+- Completato: 17 test; è l'esempio end-to-end da copiare per i nuovi moduli
 - Riferimenti: [Cowgod's Chip-8 Reference](http://devernay.free.fr/hackman/c8.html)
 
 ### Game Boy / Color — base L0
