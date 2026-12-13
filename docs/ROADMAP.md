@@ -7,6 +7,16 @@ Una base lasciata a metà deve sempre compilare, avere test verdi e dire
 esattamente dove si è fermata (i metodi `Step::Unimplemented` fermano
 l'emulazione sul primo opcode non ancora gestito: è il punto di ripartenza).
 
+## Congelamento dei core (da 0.1.1)
+
+Con la 0.1.1 **la lista dei moduli e il perimetro dei core sono congelati**:
+non si aggiungono console né gruppi di istruzioni per una versione, se non
+nei successivi strati pianificati qui sotto. Le prossime release lavorano su
+**compatibilità** (avvicinare ogni core al punto in cui qualcosa gira) e
+sull'**app** (front-end: timing, input, presentazione, feed-back del fermo
+CPU). I gruppi di istruzioni nuovi tornano in primo piano quando un core è
+più avanti nella sua scalata verso L2.
+
 ## Stato per console
 
 ### NES — il modulo più avanzato
@@ -21,10 +31,10 @@ l'emulazione sul primo opcode non ancora gestito: è il punto di ripartenza).
 
 ### GBA — base
 - ✅ Header cartuccia con checksum, memoria (EWRAM/IWRAM/VRAM), bus ROM
-- ✅ ARM7TDMI: branch (B/BL), istruzioni dati con immediato (mov/add/sub/cmp/
-  and/orr/mvn... con flag), LDR/STR/LDRB/STRB a indirizzamento immediato;
-  si ferma sul primo opcode non implementato
-- ⬜ Prossimi strati: addressing register/shifted → altri gruppi di istruzioni →
+- ✅ ARM7TDMI: branch (B/BL), istruzioni dati con immediato e con registro
+  shiftato (LSL/LSR/ASR/ROR/RRX, flag incluse), LDR/STR/LDRB/STRB a offset
+  immediato e a registro; si ferma sul primo opcode non implementato
+- ⬜ Prossimi strati: moltiplicazioni e halfword transfer → LDM/STM →
   Thumb → BIOS boot → PPU (modalità 0-2) → APU → timer/DMA/IRQ
 - 📚 Riferimenti: [GBATEK](https://problemkaputt.de/gbatek.htm),
   [Tonc](https://www.coranac.com/tonc/text/toc.htm)
@@ -56,11 +66,36 @@ l'emulazione sul primo opcode non ancora gestito: è il punto di ripartenza).
   porte controller, paletta GG
 - 📚 Riferimenti: [SMS Power! docs](https://www.smspower.org/Development/Docs)
 
-### SNES — segnaposto strutturato
+### PC Engine / TurboGrafx-16 — base L0
+- ✅ Rilevamento HuCard (titolo ASCII a $0036)
+- ✅ Registro HuC6280 (derivato 6502: molto si impara dal modulo NES) con MPR
+- ⬜ Prossimi strati: core HuC6280 → VDC/VCE (BG + sprite) → PSG → timer →
+  CD-ROM² add-on (Super CD, Arcade Card)
+- 📚 Riferimenti: [PCE Documentation (David Michel)](https://www.zeograd.com/genesis.php),
+  [Turboblog / mednafen docs](https://mednafen.github.io/documentation/)
+
+### Atari 7800 — base L0
+- ✅ Header "ATARI7800" (titolo, tipo cartuccia), ROM headerless accettata
+- ✅ Registro Sally (6502C) + stub MARIA e RIOT (RAM 4 KB)
+- ⬜ Prossimi strati: core 6502 riusato da emu-nes → MARIA (display list,
+  DMA sprite) → audio TIA → profili per gioco
+- 📚 Riferimenti: [7800 Software Guide (GCC)](https://atariage.com/7800/archives/7800_soft.html),
+  [A7800/MAME docs](https://docs.mamedev.org/)
+
+### Neo Geo Pocket / Color — base L0
+- ✅ Header SNK (licenza a $0024, titolo a $0040), un solo core per NGP e NGPC
+- ✅ Registro TLCS-900H (viste 8/16/32 bit)
+- ⬜ Prossimi strati: core TLCS-900H → VDC (160×152) → Z80 audio → paletta
+  NGPC → controller a "palla" analogica
+- 📚 Riferimenti: [NGP docs (flavor)](https://www.ngpcdev.com/),
+  [MAME neopop source](https://github.com/mamedev/mame)
+
+### SNES — base
 - ✅ Rilevamento LoROM/HiROM con verifica checksum, registro titolo
-- ✅ Registro 65816 (solo modello, nessuna istruzione)
-- ⬜ Prossimi strati: core 65816 (eredita molto dal 6502 del NES!) →
-  PPU BG modes 0-2 → sprite → APU/DSP (S-SMP: core simile al 6502) → DMA
+- ✅ 65816: subset in modalità emulazione (LDA/STA immediato/pagina-zero/
+  assoluto, INX/DEX, JMP, BRA) con flag N/Z; si ferma sul primo opcode non gestito
+- ⬜ Prossimi strati: più addressing 65816 → switch nativo (CLC/XCE) →
+  registri 16-bit → PPU BG modes 0-2 → sprite → APU/DSP (S-SMP) → DMA
 - 📚 Riferimenti: [SNESdev Wiki](https://snes.nesdev.org/),
   [Fullsnes](https://problemkaputt.de/fullsnes.htm)
 
@@ -74,9 +109,10 @@ l'emulazione sul primo opcode non ancora gestito: è il punto di ripartenza).
 
 ### Dreamcast — base L0 (la preferita del fondatore)
 - ✅ Header IP.BIN (magic, regioni, prodotto, boot file, titolo, maker)
-- ✅ Registro SH-4 + entry point $8C008000 (dove il BIOS salta su IP.BIN)
-- ⬜ Prossimi strati: immagini disco (GDI/CDI/CHD, de-scrambling) → core SH-4
-  (istruzioni base) → AICA (audio) → PowerVR2 (TA + tile renderer)
+- ✅ SH-4: registro + entry point $8C008000 + prime istruzioni (MOV #imm,
+  ADD reg/imm, MOV.L store/load); si ferma sulla prima istruzione non gestita
+- ⬜ Prossimi strati: immagini disco (GDI/CDI/CHD, de-scrambling) → SH-4
+  (branch + delay slot) → AICA (audio) → PowerVR2 (TA + tile renderer)
 - 📚 Riferimenti: [Dreamcast programming (Marcus Comstedt)](https://mc.pp.se/dc/),
   [yabause/kronos docs](https://github.com/Yabause/yabause)
 
