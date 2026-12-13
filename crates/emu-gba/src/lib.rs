@@ -29,6 +29,7 @@ pub struct Gba {
     ewram: Vec<u8>,
     iwram: Vec<u8>,
     vram: Vec<u8>,
+    cpu_halted: bool,
     frame: Frame,
 }
 
@@ -115,6 +116,7 @@ impl Gba {
         Self {
             cpu: Arm7TDMI::new(),
             cart: None,
+            cpu_halted: false,
             ewram: vec![0; 0x40000],
             iwram: vec![0; 0x8000],
             vram: vec![0; 0x18000],
@@ -148,6 +150,7 @@ impl Emulator for Gba {
         // The real console boots through the BIOS; until a BIOS is emulated
         // we start the CPU directly on the cartridge entry point.
         self.cpu.reset(ROM_BASE);
+        self.cpu_halted = false;
     }
 
     fn run_frame(&mut self) {
@@ -163,7 +166,10 @@ impl Emulator for Gba {
             let mut bus = GbaBus { rom, ewram, iwram, vram };
             match cpu.step(&mut bus) {
                 Step::Ran(c) => executed += c as u64,
-                Step::Unimplemented => break,
+                Step::Unimplemented => {
+                    self.cpu_halted = true;
+                    break;
+                }
             }
         }
     }
@@ -177,6 +183,10 @@ impl Emulator for Gba {
     }
 
     fn set_input(&mut self, _player: usize, _pad: &InputState) {}
+
+    fn halted(&self) -> bool {
+        self.cpu_halted
+    }
 }
 
 #[cfg(test)]

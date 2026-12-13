@@ -61,4 +61,11 @@ pub trait Emulator {
 
     /// Update the controller state for the given player (0-based).
     fn set_input(&mut self, player: usize, pad: &InputState);
+
+    /// `true` when the core stopped on the first instruction it cannot
+    /// execute yet (the project's identifiable stop point). The front-end
+    /// shows it in the window title; `reset` clears it.
+    fn halted(&self) -> bool {
+        false
+    }
 }
