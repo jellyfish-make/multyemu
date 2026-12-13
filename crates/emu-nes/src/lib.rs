@@ -130,6 +130,9 @@ impl Emulator for Nes {
         self.controllers
             .iter_mut()
             .for_each(|c| *c = Controller::default());
+        if let Some(c) = self.cart.as_mut() {
+            c.reset_banks();
+        }
         let Nes { cpu, ram, ppu, apu, controllers, cart, .. } = self;
         let mut bus = CpuBus {
             ram,
@@ -224,7 +227,7 @@ mod tests {
     #[test]
     fn rejects_unsupported_mapper() {
         let mut rom = test_rom();
-        rom[6] |= 0x10; // mapper 1
+        rom[6] |= 0x40; // mapper 4 (MMC3), not supported yet
         let mut nes = Nes::new();
         assert!(nes.load_rom(&rom).is_err());
     }
