@@ -43,11 +43,13 @@ cargo build --release
 
 ## Usare
 
-Si può anche trascinare il file ROM direttamente sulla finestra, oppure
-premere **Ctrl+O** e scegliere il file dalla finestra di dialogo di sistema
-(Windows).
+Avvia il programma (`multyemu.exe` dopo `cargo build --release`, oppure
+`cargo run --release -p emu-frontend`) e **trascina sopra la finestra** il
+file ROM della console: il modulo giusto viene scelto dall'estensione, anche
+a sessione già aperta. In alternativa premi **Ctrl+O** e scegli il file dalla
+finestra di dialogo di sistema (Windows).
 
-Il modulo console viene scelto dall'estensione del file:
+In alternativa alla finestra grafica, la ROM si può passare da riga di comando:
 
 ```bash
 cargo run --release -p emu-frontend -- /percorso/rom.nes   # NES
@@ -66,13 +68,22 @@ cargo run --release -p emu-frontend -- /percorso/rom.md    # Mega Drive (segnapo
 cargo run --release -p emu-frontend -- /percorso/rom.gdi   # Dreamcast (base)
 ```
 
+### Tasti
+
+| Tasto | Azione |
+|---|---|
+| **Ctrl+O** | apri una ROM (finestra di sistema, Windows) |
+| **F1** | mostra/nasconde l'HUD di debug |
+| **F5** | reset della console |
+| **ESC** | esci |
+
 CHIP-8 usa la tastiera: la **griglia completa a 16 tasti** è
 1234 / QWER / ASDF / ZXCV (giocatori 1 e 2), e le **frecce** raggiungono
 direttamente la croce classica 2/4/6/8 usata da BRIX, Matopeli e simili.
 
-Durante il gioco: **ESC** esce, **F5** fa il reset. Il titolo della finestra
-mostra console e ROM; se un core arriva alla prima istruzione che non sa
-ancora eseguire, la finestra lo dice esplicitamente (`[CPU ferma]`).
+Il titolo della finestra mostra console e ROM; se un core arriva alla prima
+istruzione che non sa ancora eseguire, la finestra lo dice esplicitamente
+(`[CPU ferma]`).
 
 ## HUD di debug
 
