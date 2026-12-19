@@ -43,6 +43,10 @@ cargo build --release
 
 ## Usare
 
+Si può anche trascinare il file ROM direttamente sulla finestra, oppure
+premere **Ctrl+O** e scegliere il file dalla finestra di dialogo di sistema
+(Windows).
+
 Il modulo console viene scelto dall'estensione del file:
 
 ```bash
