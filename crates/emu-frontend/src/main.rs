@@ -4,7 +4,8 @@
 //! loads the ROM and emulates one frame per redraw.
 
 use std::env;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::Receiver;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -80,6 +81,10 @@ struct App {
     last_frame: Instant,
     halt_shown: bool,
     show_hud: bool,
+    /// Ctrl+O: answer channel of the file dialog running on another thread.
+    pending_open: Option<Receiver<Option<PathBuf>>>,
+    /// Keyboard modifiers as of the last ModifiersChanged event.
+    modifiers: winit::event::Modifiers,
 }
 
 impl App {
@@ -157,6 +162,72 @@ impl App {
             _ => {}
         }
     }
+
+    /// Replace the running emulator with the ROM at `path`.
+    fn open_rom(&mut self, path: &Path) {
+        match build_emulator(&path.to_string_lossy()) {
+            Ok(emu) => {
+                self.rom_name = path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("?")
+                    .to_string();
+                self.emu = emu;
+                self.pads = [InputState::default(); 2];
+                self.emu.set_input(0, &self.pads[0]);
+                self.emu.set_input(1, &self.pads[1]);
+                self.halt_shown = false;
+                self.last_frame = Instant::now();
+                self.rebuild_surface();
+            }
+            Err(e) => {
+                log::error!("cannot open '{}': {e}", path.display());
+                if let Some(window) = &self.window {
+                    window.set_title(&format!("multyemu - ROM non aperta ({e})"));
+                }
+            }
+        }
+    }
+
+    /// Recreate the pixel surface after the emulator (and its frame size) changed.
+    fn rebuild_surface(&mut self) {
+        let Some(window) = self.window.clone() else {
+            return;
+        };
+        let (w, h) = (self.emu.frame().width, self.emu.frame().height);
+        window.set_title(&format!("multyemu - {} - {}", self.emu.name(), self.rom_name));
+        window.request_inner_size(LogicalSize::new(w as f64 * SCALE, h as f64 * SCALE));
+        let size = window.inner_size();
+        let pixels = Pixels::new(w, h, SurfaceTexture::new(size.width, size.height, window))
+            .expect("create pixel surface");
+        self.pixels = Some(pixels);
+    }
+
+    /// Ask the OS for a ROM file; the answer arrives through `pending_open`
+    /// because a modal dialog must not block the event loop.
+    #[cfg(windows)]
+    fn pick_rom_dialog(&mut self) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let file = rfd::FileDialog::new()
+                .set_title("Apri una ROM")
+                .add_filter(
+                    "ROM supportate",
+                    &[
+                        "nes", "ch8", "gb", "gbc", "gba", "sms", "gg", "a26", "sfc", "smc", "md",
+                        "gen", "smd", "pce", "a78", "ngp", "ngc", "gdi", "cdi",
+                    ],
+                )
+                .pick_file();
+            let _ = tx.send(file);
+        });
+        self.pending_open = Some(rx);
+    }
+
+    #[cfg(not(windows))]
+    fn pick_rom_dialog(&mut self) {
+        log::info!("file dialog unavailable on this platform: drop a ROM on the window");
+    }
 }
 
 impl ApplicationHandler for App {
@@ -186,12 +257,19 @@ impl ApplicationHandler for App {
     ) {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::DroppedFile(path) => self.open_rom(&path),
+            WindowEvent::ModifiersChanged(m) => self.modifiers = m,
             WindowEvent::KeyboardInput { event, .. } => {
                 let down = event.state.is_pressed();
                 if down {
                     match &event.logical_key {
                         winit::keyboard::Key::Named(winit::keyboard::NamedKey::Escape) => {
                             event_loop.exit()
+                        }
+                        winit::keyboard::Key::Character(c)
+                            if c.eq_ignore_ascii_case("o") && self.modifiers.state().control_key() =>
+                        {
+                            self.pick_rom_dialog()
                         }
                         winit::keyboard::Key::Named(winit::keyboard::NamedKey::F5) => {
                             self.emu.reset()
@@ -260,6 +338,16 @@ impl ApplicationHandler for App {
     }
 
     fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
+        if let Some(rx) = &self.pending_open {
+            match rx.try_recv() {
+                Ok(Some(path)) => {
+                    self.pending_open = None;
+                    self.open_rom(&path);
+                }
+                Ok(None) => self.pending_open = None,
+                Err(_) => {}
+            }
+        }
         if let Some(window) = &self.window {
             window.request_redraw();
         }
@@ -299,6 +387,8 @@ fn main() {
         last_frame: Instant::now(),
         halt_shown: false,
         show_hud: true,
+        pending_open: None,
+        modifiers: winit::event::Modifiers::default(),
     };
     if let Err(e) = event_loop.run_app(&mut app) {
         eprintln!("error: {e}");
@@ -327,6 +417,8 @@ mod tests {
             last_frame: Instant::now(),
             halt_shown: false,
             show_hud: true,
+            pending_open: None,
+            modifiers: winit::event::Modifiers::default(),
         }
     }
 
@@ -364,6 +456,25 @@ mod tests {
         press(&mut a, KeyCode::KeyX);
         assert!(a.pads[0].b);
         assert!(!a.pads[1].down);
+    }
+
+    #[test]
+    fn open_rom_swaps_emulator_and_ignores_invalid_files() {
+        let mut a = app(false);
+        assert_eq!(a.emu.name(), "NES");
+        let dir = std::env::temp_dir();
+        let rom = dir.join("multyemu-open-test.ch8");
+        std::fs::write(&rom, [0x12, 0x00]).unwrap();
+        a.open_rom(&rom);
+        assert_eq!(a.emu.name(), "CHIP-8");
+        assert_eq!(a.rom_name, "multyemu-open-test.ch8");
+        let _ = std::fs::remove_file(&rom);
+
+        let bad = dir.join("multyemu-open-test.xyz");
+        std::fs::write(&bad, [0]).unwrap();
+        a.open_rom(&bad);
+        assert_eq!(a.emu.name(), "CHIP-8", "a failed open must keep the running emulator");
+        let _ = std::fs::remove_file(&bad);
     }
 
     #[test]
