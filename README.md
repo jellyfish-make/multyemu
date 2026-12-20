@@ -17,7 +17,7 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 - `crates/emu-7800` — Atari 7800 (base: header ATARI7800, Sally, MARIA/RIOT)
 - `crates/emu-ngp` — Neo Geo Pocket / Color (base: header SNK, TLCS-900H)
 - `crates/emu-snes` — Super Nintendo (base: LoROM/HiROM, 65816 avviato)
-- `crates/emu-md` — Mega Drive / Genesis (segnaposto: header SEGA + vettori 68000)
+- `crates/emu-md` — Mega Drive / Genesis (core 68000 base + mappa memoria; VDP in arrivo)
 - `crates/emu-dc` — Dreamcast (base: IP.BIN + prime istruzioni SH-4)
 - `crates/emu-frontend` — app nativa (winit + pixels) per Windows, macOS e Linux
 
@@ -64,7 +64,7 @@ cargo run --release -p emu-frontend -- /percorso/rom.a78   # Atari 7800 (base)
 cargo run --release -p emu-frontend -- /percorso/rom.ngp   # Neo Geo Pocket (base)
 cargo run --release -p emu-frontend -- /percorso/rom.ngc   # Neo Geo Pocket Color (base)
 cargo run --release -p emu-frontend -- /percorso/rom.sfc   # SNES (base)
-cargo run --release -p emu-frontend -- /percorso/rom.md    # Mega Drive (segnaposto)
+cargo run --release -p emu-frontend -- /percorso/rom.md    # Mega Drive (base CPU, schermo fermo)
 cargo run --release -p emu-frontend -- /percorso/rom.gdi   # Dreamcast (base)
 ```
 
@@ -114,5 +114,5 @@ schermo, un piccolo pannello di debug (disattivabile con **F1**):
 | Atari 7800 | base: header ATARI7800 + Sally + MARIA/RIOT |
 | Neo Geo Pocket / Color | base: header SNK + TLCS-900H |
 | SNES | base: LoROM/HiROM + 65816 avviato |
-| Mega Drive | segnaposto strutturato |
+| Mega Drive | base: core 68000 + mappa memoria (senza VDP) |
 | Dreamcast | base: IP.BIN + prime istruzioni SH-4 |
