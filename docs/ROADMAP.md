@@ -109,11 +109,17 @@ più avanti nella sua scalata verso L2.
 - Riferimenti: [SNESdev Wiki](https://snes.nesdev.org/),
   [Fullsnes](https://problemkaputt.de/fullsnes.htm)
 
-### Mega Drive / Genesis — segnaposto strutturato
+### Mega Drive / Genesis — base L0 (core)
 - Completato: Header ROM SEGA (nomi, regione, checksum), vettori 68000 (SSP/PC)
-- Completato: Registro MC68000 (solo modello)
-- Prossimi strati: core 68000 (opcode base: move, add/sub, bcc, lea) →
-  VDP (modalità H32/H40, layer A/B) → PSG + YM2612 → porte controller
+- Completato: Core 68000 base: MOVE/MOVEA/MOVEQ, ADD/SUB (con ADDA/SUBA/
+  ADDQ/SUBQ/ADDI/SUBI), CMP/CMPA/CMPI, EOR, Bcc/BSR, LEA, JMP, JSR, RTS,
+  NOP, CLR, NOT, TST con i modi di indirizzamento comuni (Dn/An, (An),
+  (An)+, -(An), scostamento, assoluto corto/lungo, PC-relativo, immediato)
+- Completato: Mappa memoria base (ROM specchiata in $000000-$3FFFFF, work
+  RAM da 64 KB in $FF0000) e budget di ~127840 cicli per frame
+- Prossimi strati: piu istruzioni 68000 (shift/rotazioni, EXG, MOVEM,
+  divisioni) → VDP (modalita H32/H40, layer A/B) → PSG + YM2612 →
+  porte controller
 - Riferimenti: [MD docs su Sega Retro](https://segaretro.org/),
   [SGDK docs](https://github.com/Stephane-D/SGDK)
 
