@@ -50,11 +50,16 @@ più avanti nella sua scalata verso L2.
   si tornerà sul modulo
 - Riferimenti: [Cowgod's Chip-8 Reference](http://devernay.free.fr/hackman/c8.html)
 
-### Game Boy / Color — base L0
+### Game Boy / Color — base L1
 - Completato: Parser header (logo Nintendo, checksum, titolo), rilevamento MBC
-- Completato: SM83: registri + istruzioni di avvio; si ferma sul primo opcode non gestito
-- Prossimi strati: core SM83 completo → PPU (BG + window + sprite) →
-  MBC1/2/3/5 attive → timer/APU → CGB (doppia velocità, palette)
+- Completato: Core SM83 completo (istruzioni di base + CB, DAA, HALT con
+  halt-bug, sequenza di ritardo di EI, servizio interrupt a 20 T-cycles)
+- Completato: PPU DMG a scanline (BG, window, sprite con priorita DMG,
+  interrupt VBlank/STAT/LYC, palette 4 tonalita)
+- Completato: MBC1 attivo (banking ROM, RAM, banking mode); MBC2/3/5
+  rilevate ma banking non ancora implementato
+- Completato: Bus memoria, timer, joypad, OAM DMA, avvio post-boot a $0100
+- Prossimi strati: APU audio → MBC2/3/5 attive → CGB (doppia velocita, palette)
 - Riferimenti: [Pan Docs](https://gbdev.io/pandocs/)
 
 ### Atari 2600 — base L0

@@ -10,7 +10,7 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 - `crates/emu-nes` — Nintendo Entertainment System (mapper NROM/MMC1/UxROM/CNROM)
 - `crates/emu-gba` — Game Boy Advance (base: header, memoria, ARM7TDMI con prime istruzioni)
 - `crates/emu-chip8` — CHIP-8, completa e giocabile (modulo di riferimento)
-- `crates/emu-gb` — Game Boy / Color (base: header, MBC, SM83 avviato)
+- `crates/emu-gb` — Game Boy / Color (SM83 completo + PPU + MBC1, giocabile per ROM solo-MBC1)
 - `crates/emu-sms` — Master System / Game Gear (base: header TMR SEGA, Z80)
 - `crates/emu-2600` — Atari 2600 (base: bank switching, TIA/RIOT)
 - `crates/emu-pce` — PC Engine / TurboGrafx-16 (base: header HuCard, HuC6280)
@@ -54,7 +54,7 @@ In alternativa alla finestra grafica, la ROM si può passare da riga di comando:
 ```bash
 cargo run --release -p emu-frontend -- /percorso/rom.nes   # NES
 cargo run --release -p emu-frontend -- /percorso/rom.gba   # GBA (solo avvio)
-cargo run --release -p emu-frontend -- /percorso/rom.gb    # Game Boy (base)
+cargo run --release -p emu-frontend -- /percorso/rom.gb    # Game Boy (giocabile, solo MBC1)
 cargo run --release -p emu-frontend -- /percorso/rom.sms   # Master System (base)
 cargo run --release -p emu-frontend -- /percorso/rom.gg    # Game Gear (base)
 cargo run --release -p emu-frontend -- /percorso/rom.a26   # Atari 2600 (base)
@@ -107,7 +107,7 @@ schermo, un piccolo pannello di debug (disattivabile con **F1**):
 | CHIP-8 | completa e giocabile (modulo di riferimento) |
 | NES (NROM/MMC1/UxROM/CNROM) | base completa, in sviluppo attivo |
 | GBA | base: header + memoria + CPU avviata |
-| Game Boy / Color | base: header + MBC + SM83 |
+| Game Boy / Color | giocabile per ROM solo-MBC1 (SM83 + PPU + MBC1), in attesa di collaudo |
 | Master System / Game Gear | base: header + Z80 |
 | Atari 2600 | base: bank switching + TIA/RIOT |
 | PC Engine / TurboGrafx-16 | base: header HuCard + HuC6280 |
