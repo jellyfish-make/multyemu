@@ -11,7 +11,7 @@ nativo per desktop, a cui si agganciano i moduli delle console.
 - `crates/emu-gba` — Game Boy Advance (base: header, memoria, ARM7TDMI con prime istruzioni)
 - `crates/emu-chip8` — CHIP-8, completa e giocabile (modulo di riferimento)
 - `crates/emu-gb` — Game Boy / Color (SM83 completo + PPU + MBC1, giocabile per ROM solo-MBC1)
-- `crates/emu-sms` — Master System / Game Gear (base: header TMR SEGA, Z80)
+- `crates/emu-sms` — Master System / Game Gear (base: Z80 completo + mapper Sega)
 - `crates/emu-2600` — Atari 2600 (base: bank switching, TIA/RIOT)
 - `crates/emu-pce` — PC Engine / TurboGrafx-16 (base: header HuCard, HuC6280)
 - `crates/emu-7800` — Atari 7800 (base: header ATARI7800, Sally, MARIA/RIOT)
@@ -108,7 +108,7 @@ schermo, un piccolo pannello di debug (disattivabile con **F1**):
 | NES (NROM/MMC1/UxROM/CNROM) | base completa, in sviluppo attivo |
 | GBA | base: header + memoria + CPU avviata |
 | Game Boy / Color | giocabile per ROM solo-MBC1 (SM83 + PPU + MBC1), in attesa di collaudo |
-| Master System / Game Gear | base: header + Z80 |
+| Master System / Game Gear | base: core Z80 completo + mapper Sega (senza VDP) |
 | Atari 2600 | base: bank switching + TIA/RIOT |
 | PC Engine / TurboGrafx-16 | base: header HuCard + HuC6280 |
 | Atari 7800 | base: header ATARI7800 + Sally + MARIA/RIOT |

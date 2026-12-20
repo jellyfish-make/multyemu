@@ -71,9 +71,11 @@ più avanti nella sua scalata verso L2.
 
 ### Master System / Game Gear — base L0
 - Completato: Header TMR SEGA (con/eccezioni), rilevamento regionale, GameGear 160×144
-- Completato: Z80: registri + struttura; si ferma sul primo opcode non gestito
-- Prossimi strati: core Z80 completo → VDP (modalità 4) → PSG SN76489 →
-  porte controller, paletta GG
+- Completato: Core Z80 completo: opcode base + CB + ED (blocchi inclusi) + DD/FD
+  (IX/IY; i registri metà-alti IXH/IXL non sono esposti), interrupt IM 0/1/2 e NMI
+- Completato: Mappa memoria: 8 KB RAM (con mirror $E000+), mapper Sega a 3 banchi
+  da 16 KB ($FFFD-$FFFF), porte joypad $DC/$DD (attivo basso)
+- Prossimi strati: VDP (modalità 4) → PSG SN76489 → paletta GG
 - Riferimenti: [SMS Power! docs](https://www.smspower.org/Development/Docs)
 
 ### PC Engine / TurboGrafx-16 — base L0
@@ -136,7 +138,7 @@ più avanti nella sua scalata verso L2.
 1. **MMC1 + APU NES** — completa la console più avanzata del progetto.
 2. **Core SM83 Game Boy** — da base L0 a L1: il flusso è identico a quello
    già usato per il NES.
-3. **Core Z80 (SMS/GG)** — uno dei due core CPU mancanti (l'altro è il 6507).
+3. **Core 6507 (Atari 2600)** — l'ultimo core CPU mancante.
 
 Le candidate della precedente roadmap (CHIP-8, Game Boy, Atari 2600,
 Master System/Game Gear) sono state aggiunte: vedi le sezioni qui sopra.
